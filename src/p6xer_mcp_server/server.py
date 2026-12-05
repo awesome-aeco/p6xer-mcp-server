@@ -53,10 +53,37 @@ mcp._mcp_server.version = __version__
 # Internal helpers
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def _load(file_path: str) -> Reader:
+class _Xer:
+    """A parsed XER file with every collection as a plain list.
+
+    PyP6Xer's collections (projects, activities, resources, calendars, WBS, relationships,
+    resource assignments) are one-shot iterators: a second loop over the same collection yields
+    nothing, and `list()` on some of them raises. Reading their backing lists once here makes
+    every tool safe to loop as often as it needs. `raw` is the untouched Reader.
+    """
+
+    _BACKING = {
+        "projects": "_projects",
+        "activities": "activities",
+        "resources": "_rsrcs",
+        "calendars": "_calendars",
+        "wbss": "_wbss",
+        "relations": "task_pred",
+        "activityresources": "_taskrsrc",
+    }
+
+    def __init__(self, reader: Reader):
+        self.raw = reader
+        for name, backing in self._BACKING.items():
+            collection = getattr(reader, name, None)
+            items = getattr(collection, backing, None)
+            setattr(self, name, list(items) if items is not None else [])
+
+
+def _load(file_path: str) -> _Xer:
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"XER file not found: {file_path}")
-    return Reader(file_path)
+    return _Xer(Reader(file_path))
 
 
 def _s(val: Any) -> Any:
@@ -138,7 +165,7 @@ def _wbs_dict(w) -> dict:
     }
 
 
-def _filter_activities(xer: Reader, project_id: str | None, project_short_name: str | None):
+def _filter_activities(xer: _Xer, project_id: str | None, project_short_name: str | None):
     """Return activities filtered by project_id OR project_short_name (both optional)."""
     acts = list(xer.activities)
     if project_id:
@@ -150,6 +177,42 @@ def _filter_activities(xer: Reader, project_id: str | None, project_short_name: 
         }
         acts = [a for a in acts if getattr(a, "proj_id", None) in ids]
     return acts
+
+
+# Every tool response stays under roughly 10k tokens. Lists are paged by row count and cut off by a
+# character budget measured on the same indented JSON FastMCP sends, so one call cannot flood the
+# model's context. Callers page further with `offset`; `next_offset` is set whenever rows remain.
+MAX_RESPONSE_CHARS = 30_000
+MAX_LIMIT = 500
+
+
+def _page(items: list, offset: int = 0, limit: int = 100, build=lambda x: x, overhead: int = 1_500) -> tuple[list, dict]:
+    """Return (rows, meta) for one page of `items`, built lazily and capped by size.
+
+    meta has total, offset, returned, truncated and next_offset. `truncated` is True when rows
+    remain after this page, whether the cut was the limit or the size budget.
+    """
+    total = len(items)
+    offset = max(0, int(offset))
+    limit = max(1, min(int(limit), MAX_LIMIT))
+    rows: list = []
+    size = overhead
+    for item in items[offset:offset + limit]:
+        row = build(item)
+        row_size = len(json.dumps(row, indent=2, default=str)) + 2
+        if rows and size + row_size > MAX_RESPONSE_CHARS:
+            break
+        rows.append(row)
+        size += row_size
+    end = offset + len(rows)
+    meta = {
+        "total_matching": total,
+        "offset": offset,
+        "returned": len(rows),
+        "truncated": end < total,
+        "next_offset": end if end < total else None,
+    }
+    return rows, meta
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -165,11 +228,14 @@ def parse_xer_file(file_path: str) -> dict:
     """
     try:
         xer = _load(file_path)
+        projects = xer.projects
+        project_rows, project_meta = _page(projects, 0, 50, _project_dict)
         return {
             "file_path":           file_path,
-            "projects":            [_project_dict(p) for p in xer.projects],
-            "total_projects":      len(list(xer.projects)),
-            "total_activities":    len(list(xer.activities)),
+            "projects":            project_rows,
+            "projects_truncated":  project_meta["truncated"],
+            "total_projects":      len(projects),
+            "total_activities":    len(xer.activities),
             "total_resources":     len(list(xer.resources)),
             "total_calendars":     len(list(xer.calendars)),
             "total_wbs":           len(list(xer.wbss)),
@@ -187,16 +253,19 @@ def get_project_activities(
     status: str | None = None,
     task_type: str | None = None,
     limit: int = 100,
+    offset: int = 0,
 ) -> dict:
     """
-    Get activities from an XER file.
+    Get activities from an XER file, one page at a time.
 
     Filter options:
     - project_id: numeric P6 project ID
     - project_short_name: project short name string
     - status: TK_NotStart | TK_Active | TK_Complete
     - task_type: TT_Task | TT_Mile | TT_FinMile | TT_WBS
-    - limit: max rows returned (default 100)
+    - limit: max rows per page (default 100, at most 500)
+    - offset: rows to skip. When `truncated` is true, call again with `next_offset`.
+    The response is also cut at about 10k tokens, so a page can hold fewer rows than `limit`.
     """
     try:
         xer = _load(file_path)
@@ -205,14 +274,13 @@ def get_project_activities(
             acts = [a for a in acts if getattr(a, "status_code", "") == status]
         if task_type:
             acts = [a for a in acts if getattr(a, "task_type", "") == task_type]
-        total = len(acts)
+        rows, meta = _page(acts, offset, limit, _activity_dict)
         return {
             "file_path":           file_path,
             "project_id":          project_id,
             "project_short_name":  project_short_name,
-            "total_matching":      total,
-            "returned":            min(total, limit),
-            "activities":          [_activity_dict(a) for a in acts[:limit]],
+            **meta,
+            "activities":          rows,
         }
     except Exception as e:
         return {"error": str(e)}
@@ -223,11 +291,16 @@ def get_critical_path(
     file_path: str,
     project_id: str | None = None,
     project_short_name: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
 ) -> dict:
     """
     Find critical path activities (total float <= 0, incomplete only).
-    Results are sorted by early start date ascending.
+    Results are sorted by early start date ascending and returned one page at a time.
     Accepts either project_id (numeric) or project_short_name as a filter.
+    The summary (count, status split, earliest and latest early dates) comes first; page through
+    `critical_activities` with `limit` (default 50, at most 500) and `offset`. When `truncated`
+    is true, call again with `next_offset`.
     """
     try:
         xer = _load(file_path)
@@ -241,12 +314,23 @@ def get_critical_path(
             ],
             key=lambda a: str(getattr(a, "early_start_date", None) or ""),
         )
+        starts = [str(getattr(a, "early_start_date", None)) for a in critical if getattr(a, "early_start_date", None)]
+        ends = [str(getattr(a, "early_end_date", None)) for a in critical if getattr(a, "early_end_date", None)]
+        rows, meta = _page(critical, offset, limit, _activity_dict)
         return {
-            "file_path":                file_path,
-            "project_id":               project_id,
-            "project_short_name":       project_short_name,
-            "critical_activities_count":len(critical),
-            "critical_activities":      [_activity_dict(a) for a in critical],
+            "file_path":                 file_path,
+            "project_id":                project_id,
+            "project_short_name":        project_short_name,
+            "critical_activities_count": len(critical),
+            "summary": {
+                "in_progress":      sum(1 for a in critical if getattr(a, "status_code", "") == "TK_Active"),
+                "not_started":      sum(1 for a in critical if getattr(a, "status_code", "") == "TK_NotStart"),
+                "negative_float":   sum(1 for a in critical if float(getattr(a, "total_float_hr_cnt", 0)) < 0),
+                "earliest_start":   min(starts) if starts else None,
+                "latest_finish":    max(ends) if ends else None,
+            },
+            **meta,
+            "critical_activities":       rows,
         }
     except Exception as e:
         return {"error": str(e)}
@@ -256,12 +340,16 @@ def get_critical_path(
 def analyze_resource_utilization(
     file_path: str,
     max_hours_per_year: float = 2080,
+    limit: int = 50,
+    offset: int = 0,
 ) -> dict:
     """
     Summarize resource utilization: planned/actual hours and costs per resource.
     Labor resources (RT_Labor) are flagged as over_allocated if planned hours
     exceed max_hours_per_year (default 2080 = 40 hrs/week x 52 weeks).
-    Results are sorted by planned hours descending.
+    Results are sorted by planned hours descending and returned one page at a time
+    (`limit` default 50, at most 500; `offset`; when `truncated` is true, call again with
+    `next_offset`). `resources_count` is the total across all pages.
     """
     try:
         xer = _load(file_path)
@@ -303,11 +391,14 @@ def analyze_resource_utilization(
             result.append(u)
 
         result.sort(key=lambda x: x["total_target_qty"], reverse=True)
+        rows, meta = _page(result, offset, limit)
         return {
             "file_path":           file_path,
             "resources_count":     len(result),
+            "over_allocated_count":sum(1 for u in result if u.get("over_allocated")),
             "max_hours_threshold": max_hours_per_year,
-            "resources":           result,
+            **meta,
+            "resources":           rows,
         }
     except Exception as e:
         return {"error": str(e)}
@@ -320,9 +411,14 @@ def check_schedule_quality(
     project_short_name: str | None = None,
     long_duration_days: float = 20,
     high_float_days: float = 44,
+    max_items_per_issue: int = 25,
 ) -> dict:
     """
     DCMA-style schedule quality check on open/in-progress activities.
+
+    `summary` always holds the full count for every issue type. `details` lists at most
+    `max_items_per_issue` examples per type (default 25); `details_truncated` says which
+    types have more. For the complete DCMA assessment use run_dcma_14_assessment.
 
     Identifies:
     - Activities missing predecessors (excluding start milestones)
@@ -339,11 +435,10 @@ def check_schedule_quality(
         open_acts = [a for a in acts if getattr(a, "status_code", "") in ("TK_NotStart", "TK_Active")]
 
         # Use relation table for accurate pred/succ detection
-        # Read the underlying lists: the parser's relation and resource collections are one-shot iterators.
-        relations = list(getattr(xer.relations, "task_pred", []))
+        relations = xer.relations
         tasks_with_preds = {getattr(r, "task_id",      None) for r in relations}
         tasks_with_succs = {getattr(r, "pred_task_id", None) for r in relations}
-        tasks_with_rsrc  = {getattr(a, "task_id",      None) for a in getattr(xer.activityresources, "_taskrsrc", [])}
+        tasks_with_rsrc  = {getattr(a, "task_id",      None) for a in xer.activityresources}
 
         issues: dict[str, list] = {
             "no_predecessors":        [],
@@ -387,6 +482,9 @@ def check_schedule_quality(
                 issues["missing_dates"].append(ref)
 
         counts = {k: len(v) for k, v in issues.items()}
+        cap = max(1, min(int(max_items_per_issue), 200))
+        details = {k: v[:cap] for k, v in issues.items()}
+        details_truncated = {k: len(v) > cap for k, v in issues.items()}
         return {
             "file_path":                      file_path,
             "project_id":                     project_id,
@@ -394,7 +492,8 @@ def check_schedule_quality(
             "total_open_activities_checked":  len(open_acts),
             "total_issues_found":             sum(counts.values()),
             "summary":                        counts,
-            "details":                        issues,
+            "details_truncated":              details_truncated,
+            "details":                        details,
         }
     except Exception as e:
         return {"error": str(e)}
@@ -404,9 +503,12 @@ def check_schedule_quality(
 def get_resources(
     file_path: str,
     rsrc_type: str | None = None,
+    limit: int = 100,
+    offset: int = 0,
 ) -> dict:
     """
-    List all resources in an XER file.
+    List resources in an XER file, one page at a time (`limit` default 100, at most 500;
+    `offset`; when `truncated` is true, call again with `next_offset`).
     Optionally filter by type: RT_Labor | RT_Mat | RT_Equip
     """
     try:
@@ -414,7 +516,8 @@ def get_resources(
         resources = list(xer.resources)
         if rsrc_type:
             resources = [r for r in resources if getattr(r, "rsrc_type", "") == rsrc_type]
-        return {"count": len(resources), "resources": [_resource_dict(r) for r in resources]}
+        rows, meta = _page(resources, offset, limit, _resource_dict)
+        return {"count": len(resources), **meta, "resources": rows}
     except Exception as e:
         return {"error": str(e)}
 
@@ -425,9 +528,12 @@ def get_resource_assignments(
     rsrc_name: str | None = None,
     task_code: str | None = None,
     limit: int = 100,
+    offset: int = 0,
 ) -> dict:
     """
-    Get resource-activity assignments, enriched with resource and activity names.
+    Get resource-activity assignments, enriched with resource and activity names, one page at
+    a time (`limit` default 100, at most 500; `offset`; when `truncated` is true, call again
+    with `next_offset`).
     - rsrc_name: partial match on resource name (case-insensitive)
     - task_code: exact match on activity task code
     """
@@ -447,12 +553,10 @@ def get_resource_assignments(
                     if (getattr(t, "task_code", "") or "").lower() == task_code.lower()}
             assignments = [a for a in assignments if getattr(a, "task_id", None) in ids2]
 
-        total = len(assignments)
-        result = []
-        for a in assignments[:limit]:
+        def build(a):
             rsrc = rsrc_map.get(getattr(a, "rsrc_id", None))
             task = task_map.get(getattr(a, "task_id", None))
-            result.append({
+            return {
                 "taskrsrc_id":  _s(getattr(a,    "taskrsrc_id", None)),
                 "task_id":      _s(getattr(a,    "task_id",     None)),
                 "task_code":    _s(getattr(task, "task_code",   None)) if task else None,
@@ -466,8 +570,10 @@ def get_resource_assignments(
                 "act_reg_cost": _s(getattr(a, "act_reg_cost",   None)),
                 "act_ot_qty":   _s(getattr(a, "act_ot_qty",     None)),
                 "act_ot_cost":  _s(getattr(a, "act_ot_cost",    None)),
-            })
-        return {"total_matching": total, "returned": len(result), "assignments": result}
+            }
+
+        rows, meta = _page(assignments, offset, limit, build)
+        return {**meta, "assignments": rows}
     except Exception as e:
         return {"error": str(e)}
 
@@ -477,8 +583,14 @@ def get_wbs(
     file_path: str,
     project_id: str | None = None,
     project_short_name: str | None = None,
+    limit: int = 200,
+    offset: int = 0,
 ) -> dict:
-    """Get the Work Breakdown Structure (WBS) hierarchy, optionally filtered by project."""
+    """
+    Get the Work Breakdown Structure (WBS) hierarchy, optionally filtered by project, one page
+    at a time (`limit` default 200, at most 500; `offset`; when `truncated` is true, call again
+    with `next_offset`).
+    """
     try:
         xer = _load(file_path)
         wbs_list = list(xer.wbss)
@@ -488,7 +600,8 @@ def get_wbs(
             ids = {getattr(p, "proj_id", None) for p in xer.projects
                    if getattr(p, "proj_short_name", "") == project_short_name}
             wbs_list = [w for w in wbs_list if getattr(w, "proj_id", None) in ids]
-        return {"count": len(wbs_list), "wbs": [_wbs_dict(w) for w in wbs_list]}
+        rows, meta = _page(wbs_list, offset, limit, _wbs_dict)
+        return {"count": len(wbs_list), **meta, "wbs": rows}
     except Exception as e:
         return {"error": str(e)}
 
@@ -498,9 +611,12 @@ def get_relationships(
     file_path: str,
     task_code: str | None = None,
     limit: int = 100,
+    offset: int = 0,
 ) -> dict:
     """
-    Get activity predecessor/successor relationships, enriched with task codes.
+    Get activity predecessor/successor relationships, enriched with task codes, one page at a
+    time (`limit` default 100, at most 500; `offset`; when `truncated` is true, call again with
+    `next_offset`).
     If task_code is supplied, returns only relationships where that activity
     appears as the successor or as the predecessor.
     """
@@ -516,12 +632,10 @@ def get_relationships(
                     if getattr(r, "task_id",      None) in target
                     or getattr(r, "pred_task_id", None) in target]
 
-        total = len(rels)
-        result = []
-        for r in rels[:limit]:
+        def build(r):
             task = task_map.get(getattr(r, "task_id",      None))
             pred = task_map.get(getattr(r, "pred_task_id", None))
-            result.append({
+            return {
                 "task_pred_id":   _s(getattr(r, "task_pred_id",  None)),
                 "task_id":        _s(getattr(r, "task_id",       None)),
                 "task_code":      _s(getattr(task, "task_code",  None)) if task else None,
@@ -529,15 +643,21 @@ def get_relationships(
                 "pred_task_code": _s(getattr(pred, "task_code",  None)) if pred else None,
                 "pred_type":      _s(getattr(r, "pred_type",     None)),
                 "lag_hr_cnt":     _s(getattr(r, "lag_hr_cnt",    None)),
-            })
-        return {"total_matching": total, "returned": len(result), "relationships": result}
+            }
+
+        rows, meta = _page(rels, offset, limit, build)
+        return {**meta, "relationships": rows}
     except Exception as e:
         return {"error": str(e)}
 
 
 @mcp.tool()
-def get_calendars(file_path: str) -> dict:
-    """List all calendar definitions in the XER file with hours-per-period data."""
+def get_calendars(file_path: str, limit: int = 100, offset: int = 0) -> dict:
+    """
+    List calendar definitions in the XER file with hours-per-period data, one page at a time
+    (`limit` default 100, at most 500; `offset`; when `truncated` is true, call again with
+    `next_offset`).
+    """
     try:
         xer = _load(file_path)
         cals = [
@@ -552,7 +672,8 @@ def get_calendars(file_path: str) -> dict:
             }
             for c in xer.calendars
         ]
-        return {"count": len(cals), "calendars": cals}
+        rows, meta = _page(cals, offset, limit)
+        return {"count": len(cals), **meta, "calendars": rows}
     except Exception as e:
         return {"error": str(e)}
 
@@ -725,6 +846,12 @@ def get_activity_detail(file_path: str, task_code: str) -> dict:
             }
             for a in xer.activityresources if getattr(a, "task_id", None) == tid
         ]
+        # A hub activity can have thousands of links; keep the counts and cap each list.
+        for key in ("predecessors", "successors", "resource_assignments"):
+            full = detail[key]
+            detail[f"{key}_count"] = len(full)
+            detail[key] = full[:50]
+            detail[f"{key}_truncated"] = len(full) > 50
         return detail
     except Exception as e:
         return {"error": str(e)}
