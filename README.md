@@ -73,6 +73,22 @@ p6xer-mcp-server
 Search for `p6xer-mcp-server` on [smithery.ai](https://smithery.ai) and click Install.
 It will generate the correct Claude Desktop config automatically.
 
+### VS Code and Cursor
+One click, using `uvx` (install [uv](https://docs.astral.sh/uv/) first):
+
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=p6xer&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22p6xer-mcp-server%22%5D%7D) [![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install_Server-24bfa5?style=flat-square&logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=p6xer&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22p6xer-mcp-server%22%5D%7D&quality=insiders) [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=p6xer&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJwNnhlci1tY3Atc2VydmVyIl19)
+
+Or add it by hand. In VS Code, put this in `.vscode/mcp.json` (or run **MCP: Add Server**); in Cursor, put it in `.cursor/mcp.json`:
+
+```json
+{
+  "servers": {
+    "p6xer": { "command": "uvx", "args": ["p6xer-mcp-server"] }
+  }
+}
+```
+Cursor's file uses the key `mcpServers` instead of `servers`.
+
 ### Claude Code
 The server is also listed in the official MCP Registry. In Claude Code:
 ```bash
@@ -120,6 +136,15 @@ uv run mcp dev src/p6xer_mcp_server/server.py
 ```bash
 uv run p6xer-mcp-server
 ```
+
+**Docker and HTTP (optional):**
+```bash
+docker build -t p6xer-mcp-server .
+docker run --rm -p 127.0.0.1:8000:8000 -v "$PWD/schedules:/data:ro" p6xer-mcp-server
+```
+The container serves MCP over streamable HTTP at `http://127.0.0.1:8000/mcp`. Tools read files by path as the container sees them, so mount your folder at `/data` and pass `/data/project.xer`. For a stdio client, run `docker run -i --rm -v "$PWD/schedules:/data:ro" p6xer-mcp-server --transport stdio`. Without Docker: `p6xer-mcp-server --transport streamable-http --port 8000` (flags `--host`, `--port`; env `P6XER_TRANSPORT`, `P6XER_HOST`, `P6XER_PORT`).
+
+Trade-off: the default stdio mode is a local process with no network port. HTTP mode listens on a port and has **no authentication**; anyone who can reach it can read any XER file the process can read. Keep it bound to `127.0.0.1` (as in the command above), mount only the folder you want to expose, and put your own authentication in front of it before sharing it with anyone else. The server still never writes files and makes no outbound calls.
 
 ---
 

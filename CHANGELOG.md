@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- One-click install buttons for VS Code, VS Code Insiders and Cursor in the README, with the manual config for each.
+- Optional HTTP transport: `p6xer-mcp-server --transport streamable-http` (flags `--host`, `--port`; env `P6XER_TRANSPORT`, `P6XER_HOST`, `P6XER_PORT`). Stdio stays the default and behaves as before. HTTP mode has no authentication and prints a warning when bound to anything but localhost.
+- `Dockerfile` (non-root, serves HTTP on port 8000, `--transport stdio` also works) and a CI job that builds it and checks an `initialize` round trip over HTTP and stdio. No image is published yet.
+- `--version` flag.
+
 ## [0.5.0] - 2026-12-05
 ### Added
 - Four more sample schedules in `examples/samples/` (holidays and three calendars, resource-loaded with earned value, all four relationship types with a lead, lags, constraints and baseline dates, and two projects in one file), each with expected results in `tests/expected/samples.json`. They come from `tools/sample_gen.py`, a deterministic generator with its own day-level scheduling rules, so the expected dates, float and totals are worked out independently of the server. A test regenerates the files and fails if they drift. The samples are synthetic, not P6 exports, and their calendars carry no holiday data (see the generator's docstring).

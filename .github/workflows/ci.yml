@@ -78,3 +78,32 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv export --no-hashes --no-emit-project --no-dev > requirements-audit.txt
       - run: uvx pip-audit -r requirements-audit.txt --no-deps --disable-pip
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t p6xer-mcp-server:ci .
+      - name: Serve over HTTP and answer initialize
+        run: |
+          docker run -d --name p6 -p 127.0.0.1:8000:8000 p6xer-mcp-server:ci
+          for i in $(seq 1 30); do
+            code=$(curl -s -o out.txt -w '%{http_code}' -X POST http://127.0.0.1:8000/mcp \
+              -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+              -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}') || true
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          cat out.txt; echo
+          test "$code" = "200"
+          grep -q "p6xer" out.txt
+      - name: Stdio mode works with a mounted folder
+        run: |
+          out=$(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            | docker run -i --rm -v "$PWD/examples:/data:ro" p6xer-mcp-server:ci --transport stdio)
+          echo "$out"
+          echo "$out" | grep -q "p6xer"
+      - if: always()
+        run: docker rm -f p6 || true
+
