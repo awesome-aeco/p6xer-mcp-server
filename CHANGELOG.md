@@ -4,12 +4,15 @@
 ### Added
 - Files are checked before parsing. An empty file, a zip, an XML export, a binary file, a file with no `ERMHDR` header (not a P6 XER file or edited) and a file with no PROJECT table each give a specific message that says what to do.
 - `parse_xer_file` returns `warnings` when it had to adjust the file: blank lines skipped, a UTF-16 file converted, a non-UTF-8 file read as Windows-1252, or a missing `%E` end marker (the file may be cut short).
+- CI jobs: dependency audit (`pip-audit`), tests with `mcp` 1.x, and tests with the oldest allowed versions of `mcp` and `pyp6xer`.
 ### Fixed
 - Blank lines no longer crash the parser with "list index out of range".
 - Accented characters in Windows-1252 files are kept; the parser used to drop them silently.
 ### Changed
 - Each file is parsed once and kept in a small in-memory cache, keyed on its path, modified time and size. On a 20,000-activity file (5.3 MB) the first call takes about 1.6 s and later calls about 0.04 s. An edited or replaced file is read again. Set `P6XER_CACHE_ENTRIES` (default 3, `0` turns the cache off) and `P6XER_CACHE_MAX_MB` (default 64) to tune it.
 - Parsed collections are tuples, so a tool cannot change a cached file by accident.
+- Works with both `mcp` 1.x and 2.x (`mcp>=1.22.0,<3`). Version 2 renamed `FastMCP` to `MCPServer`; the server picks whichever is installed. The old floor of 1.6.0 never worked with current `pydantic`; 1.22.0 is the oldest version that passes the tests.
+- `uv.lock` updated: `mcp` 2.3.0, `pyp6xer` 2.0, `starlette` 1.10, `urllib3` 2.8. `pip-audit` reports no known vulnerabilities (54 before).
 
 ## [0.3.0] - 2026-12-05
 ### Added

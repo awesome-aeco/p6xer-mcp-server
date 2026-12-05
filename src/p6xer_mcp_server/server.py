@@ -24,11 +24,19 @@ from collections import OrderedDict
 from typing import Any
 
 # ── MCP ──────────────────────────────────────────────────────────────────────
+# mcp 2.x renamed FastMCP to MCPServer; mcp 1.x still has FastMCP. Support both.
 try:
-    from mcp.server.fastmcp import FastMCP
+    from mcp.server.mcpserver import MCPServer as _Server  # mcp 2.x
+
+    _V2 = True
 except ImportError:
-    print("Error: mcp not installed. Run: pip install 'mcp[cli]'", file=sys.stderr)
-    sys.exit(1)
+    try:
+        from mcp.server.fastmcp import FastMCP as _Server  # mcp 1.x
+
+        _V2 = False
+    except ImportError:
+        print("Error: mcp not installed. Run: pip install 'mcp[cli]'", file=sys.stderr)
+        sys.exit(1)
 
 # ── PyP6XER ──────────────────────────────────────────────────────────────────
 from p6xer_mcp_server import __version__
@@ -41,8 +49,9 @@ except ImportError:
     print("Error: PyP6XER not installed. Run: pip install PyP6XER", file=sys.stderr)
     sys.exit(1)
 
-mcp = FastMCP(
+mcp = _Server(
     "p6xer-mcp-server",
+    **({"version": __version__} if _V2 else {}),
     instructions=(
         "P6XER — Primavera P6 Schedule Analyzer\n"
         "Use this server to parse, query, and analyze Primavera P6 XER schedule files. "
@@ -50,8 +59,9 @@ mcp = FastMCP(
         "activities, resources, critical path, earned value, and schedule quality."
     ),
 )
-# FastMCP does not take a version argument; without this, initialize reports the MCP library's version.
-mcp._mcp_server.version = __version__
+if not _V2:
+    # FastMCP 1.x does not take a version argument; without this, initialize reports the MCP library's version.
+    mcp._mcp_server.version = __version__
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Internal helpers
