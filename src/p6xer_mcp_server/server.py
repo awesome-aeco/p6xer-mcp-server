@@ -18,6 +18,8 @@ from __future__ import annotations
 import json
 import os
 import sys
+import threading
+from collections import OrderedDict
 from typing import Any
 
 # ── MCP ──────────────────────────────────────────────────────────────────────
@@ -54,12 +56,13 @@ mcp._mcp_server.version = __version__
 # ═══════════════════════════════════════════════════════════════════════════════
 
 class _Xer:
-    """A parsed XER file with every collection as a plain list.
+    """A parsed XER file with every collection as a read-only tuple.
 
     PyP6Xer's collections (projects, activities, resources, calendars, WBS, relationships,
     resource assignments) are one-shot iterators: a second loop over the same collection yields
     nothing, and `list()` on some of them raises. Reading their backing lists once here makes
-    every tool safe to loop as often as it needs. `raw` is the untouched Reader.
+    every tool safe to loop as often as it needs. Tuples keep a cached file from being changed
+    by a tool. `raw` is the untouched Reader.
     """
 
     _BACKING = {
@@ -77,13 +80,61 @@ class _Xer:
         for name, backing in self._BACKING.items():
             collection = getattr(reader, name, None)
             items = getattr(collection, backing, None)
-            setattr(self, name, list(items) if items is not None else [])
+            setattr(self, name, tuple(items) if items is not None else ())
+
+
+# ── Parse cache ──────────────────────────────────────────────────────────────
+# Parsing takes a second or two for a large file and every tool call used to repeat it. Parsed files
+# are kept in a small least-recently-used cache keyed on the file's real path, modified time and size,
+# so an edited or replaced file is always read again. A parsed file takes far more memory than its
+# size on disk (roughly 150 to 200 times), so the cache is small and skips very large files.
+#   P6XER_CACHE_ENTRIES   files kept in memory (default 3; 0 turns the cache off)
+#   P6XER_CACHE_MAX_MB    largest file that is cached, in MB on disk (default 64)
+_CACHE: "OrderedDict[tuple, _Xer]" = OrderedDict()
+_CACHE_LOCK = threading.Lock()
+_CACHE_STATS = {"hits": 0, "misses": 0}
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+def _cache_clear() -> None:
+    with _CACHE_LOCK:
+        _CACHE.clear()
+        _CACHE_STATS.update(hits=0, misses=0)
 
 
 def _load(file_path: str) -> _Xer:
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"XER file not found: {file_path}")
-    return _Xer(Reader(file_path))
+    entries = _env_int("P6XER_CACHE_ENTRIES", 3)
+    stat = os.stat(file_path)
+    cacheable = entries > 0 and stat.st_size <= _env_int("P6XER_CACHE_MAX_MB", 64) * 1024 * 1024
+    key = (os.path.realpath(file_path), stat.st_mtime_ns, stat.st_size)
+
+    if cacheable:
+        with _CACHE_LOCK:
+            cached = _CACHE.get(key)
+            if cached is not None:
+                _CACHE.move_to_end(key)
+                _CACHE_STATS["hits"] += 1
+                return cached
+
+    parsed = _Xer(Reader(file_path))
+    if cacheable:
+        with _CACHE_LOCK:
+            _CACHE_STATS["misses"] += 1
+            # Drop older versions of the same file, then the least recently used entries.
+            for old in [k for k in _CACHE if k[0] == key[0]]:
+                del _CACHE[old]
+            _CACHE[key] = parsed
+            while len(_CACHE) > entries:
+                _CACHE.popitem(last=False)
+    return parsed
 
 
 def _s(val: Any) -> Any:

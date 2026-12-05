@@ -218,6 +218,10 @@ Generate an executive summary report for project.xer
 ### Paging and response size
 Every tool keeps its response under about 10,000 tokens, so a large schedule cannot flood your assistant's context. Tools that return lists (`get_project_activities`, `get_critical_path`, `analyze_resource_utilization`, `get_resources`, `get_resource_assignments`, `get_wbs`, `get_relationships`, `get_calendars`) take `limit` (at most 500) and `offset`. Each response gives `total_matching`, `returned`, `truncated` and `next_offset`; when `truncated` is true, call again with `next_offset`. A page can hold fewer rows than `limit` when the rows are wide. `get_critical_path` leads with a summary before its list. `check_schedule_quality` always reports full counts in `summary` and lists up to `max_items_per_issue` (default 25) examples per issue type. `get_activity_detail` lists at most 50 predecessors, successors and assignments, with the full counts alongside.
 
+### Parse cache
+
+Each file is parsed once and kept in memory, so repeat calls on the same file are fast (about 0.04 s instead of 1.6 s for a 20,000-activity file). The cache is keyed on the file's path, modified time and size, so an edited file is always read again. It holds 3 files and skips files over 64 MB on disk. Set `P6XER_CACHE_ENTRIES` (`0` turns it off) and `P6XER_CACHE_MAX_MB` to change that. A parsed file uses far more memory than its size on disk, so raise these with care.
+
 ### Status codes
 `TK_NotStart` · `TK_Active` · `TK_Complete`
 
