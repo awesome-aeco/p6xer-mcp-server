@@ -24,7 +24,10 @@ def large(tmp_path_factory) -> str:
 def call(name: str, args: dict) -> tuple[dict, int]:
     """Call a tool through FastMCP and return (parsed result, serialized characters)."""
     result = asyncio.run(mcp.call_tool(name, args))
-    blocks = result[0] if isinstance(result, tuple) else result
+    if hasattr(result, "content"):  # mcp 2.x returns a CallToolResult
+        blocks = result.content
+    else:  # mcp 1.x returns (blocks, structured) or blocks
+        blocks = result[0] if isinstance(result, tuple) else result
     text = "".join(b.text for b in blocks)
     return json.loads(text), len(text)
 

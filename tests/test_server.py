@@ -120,6 +120,7 @@ def test_initialize_reports_the_package_version():
     root = Path(__file__).resolve().parent.parent
     version = re.search(r'^version = "([^"]+)"', (root / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
     assert __version__ == version
-    assert mcp._mcp_server.version == version
-    options = mcp._mcp_server.create_initialization_options()
+    lowlevel = getattr(mcp, "_mcp_server", None) or mcp._lowlevel_server  # name differs in mcp 2.x
+    assert lowlevel.version == version
+    options = lowlevel.create_initialization_options()
     assert options.server_version == version
