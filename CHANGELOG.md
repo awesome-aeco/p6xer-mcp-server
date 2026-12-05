@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.5.0] - 2026-12-05
 ### Added
 - Four more sample schedules in `examples/samples/` (holidays and three calendars, resource-loaded with earned value, all four relationship types with a lead, lags, constraints and baseline dates, and two projects in one file), each with expected results in `tests/expected/samples.json`. They come from `tools/sample_gen.py`, a deterministic generator with its own day-level scheduling rules, so the expected dates, float and totals are worked out independently of the server. A test regenerates the files and fails if they drift. The samples are synthetic, not P6 exports, and their calendars carry no holiday data (see the generator's docstring).
 - `docs/dcma.md`: what each of the 14 metrics counts, its population, threshold and approximations.
