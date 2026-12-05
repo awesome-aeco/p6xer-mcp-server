@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2] - 2026-12-05
+### Added
+- Claude plugin manifest (`.claude-plugin/plugin.json`) and `.mcp.json`, so the server can be submitted to the Claude plugin directory.
+- A test that keeps the plugin manifest version in step with the package version.
+### Changed
+- `mcp.json` and `manifest.json` list all 15 tools at the current version (they were stuck at 13 tools and 0.1.0).
+- README project structure matches the repository.
+
 ## [0.2.1] - 2026-12-05
 ### Changed
 - MCP Registry name moved to `io.github.awesome-aeco/p6xer-mcp-server` to match the repository owner; the release workflow now publishes `server.json` to the registry after PyPI.
