@@ -68,19 +68,29 @@ def build_snapshot(xer, project_ids: set | None = None) -> dict:
     Uses list attributes of the parser collections instead of iterating the collections,
     because the relationship and resource collections are one-shot iterators.
     """
-    xer = getattr(xer, "raw", xer)  # accept the server's list wrapper or a raw Reader
+    # Accept the server's tuple wrapper (safe to loop repeatedly, and shared by the parse cache)
+    # or a raw Reader (whose collections are one-shot, so read the backing lists once).
+    if hasattr(xer, "raw"):
+        calendars, all_tasks = xer.calendars, xer.activities
+        all_relations, taskrsrc, all_projects = xer.relations, xer.activityresources, xer.projects
+    else:
+        calendars = getattr(xer.calendars, "_calendars", [])
+        all_tasks = xer.activities.activities
+        all_relations = getattr(xer.relations, "task_pred", [])
+        taskrsrc = getattr(xer.activityresources, "_taskrsrc", [])
+        all_projects = list(xer.projects)
     cal_hours = {}
-    for c in getattr(xer.calendars, "_calendars", []):
+    for c in calendars:
         if getattr(c, "day_hr_cnt", None):
             cal_hours[c.clndr_id] = float(c.day_hr_cnt)
 
-    raw_tasks = list(xer.activities.activities)
+    raw_tasks = list(all_tasks)
     if project_ids is not None:
         raw_tasks = [t for t in raw_tasks if getattr(t, "proj_id", None) in project_ids]
     ids = {t.task_id for t in raw_tasks}
     code_by_id = {t.task_id: t.task_code for t in raw_tasks}
 
-    rsrc_tasks = {getattr(tr, "task_id", None) for tr in getattr(xer.activityresources, "_taskrsrc", [])}
+    rsrc_tasks = {getattr(tr, "task_id", None) for tr in taskrsrc}
 
     tasks = []
     for t in raw_tasks:
@@ -106,7 +116,7 @@ def build_snapshot(xer, project_ids: set | None = None) -> dict:
         })
 
     relations = []
-    for r in getattr(xer.relations, "task_pred", []):
+    for r in all_relations:
         if r.task_id in ids and r.pred_task_id in ids:
             relations.append({
                 "pred": code_by_id[r.pred_task_id],
@@ -116,7 +126,7 @@ def build_snapshot(xer, project_ids: set | None = None) -> dict:
             })
 
     projects = []
-    for p in xer.projects:
+    for p in all_projects:
         if project_ids is None or p.proj_id in project_ids:
             projects.append(p)
     data_date = None

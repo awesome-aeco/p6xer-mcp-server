@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+### Changed
+- Each file is parsed once and kept in a small in-memory cache, keyed on its path, modified time and size. On a 20,000-activity file (5.3 MB) the first call takes about 1.6 s and later calls about 0.04 s. An edited or replaced file is read again. Set `P6XER_CACHE_ENTRIES` (default 3, `0` turns the cache off) and `P6XER_CACHE_MAX_MB` (default 64) to tune it.
+- Parsed collections are tuples, so a tool cannot change a cached file by accident.
+
 ## [0.3.0] - 2026-12-05
 ### Added
 - Every tool response is capped at about 10,000 tokens. List tools take `limit` and `offset` and report `total_matching`, `returned`, `truncated` and `next_offset`. On a 20,000-activity file `get_critical_path` used to return about 9 MB and `check_schedule_quality` about 530 KB; both are now bounded.
