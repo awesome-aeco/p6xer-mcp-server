@@ -3,9 +3,9 @@
   "name": "io.github.osama-ata/p6xer-mcp-server",
   "title": "p6xer MCP Server",
   "description": "An MCP server for Primavera P6 XER files.",
-  "websiteUrl": "https://github.com/osama-ata/p6xer-mcp-server",
+  "websiteUrl": "https://github.com/awesome-aeco/p6xer-mcp-server",
   "repository": {
-    "url": "https://github.com/osama-ata/p6xer-mcp-server",
+    "url": "https://github.com/awesome-aeco/p6xer-mcp-server",
     "source": "github"
   },
   "version": "0.1.3",

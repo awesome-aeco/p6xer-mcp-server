@@ -10,11 +10,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/osama-ata/p6xer-mcp-server.git"
+    "url": "https://github.com/awesome-aeco/p6xer-mcp-server.git"
   },
-  "homepage": "https://github.com/osama-ata/p6xer-mcp-server",
-  "documentation": "https://github.com/osama-ata/p6xer-mcp-server#readme",
-  "support": "https://github.com/osama-ata/p6xer-mcp-server/issues",
+  "homepage": "https://github.com/awesome-aeco/p6xer-mcp-server",
+  "documentation": "https://github.com/awesome-aeco/p6xer-mcp-server#readme",
+  "support": "https://github.com/awesome-aeco/p6xer-mcp-server/issues",
   "server": {
     "type": "uv",
     "entry_point": "src/p6xer_mcp_server/server.py"

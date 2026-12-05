@@ -91,7 +91,7 @@ claude mcp add p6xer -- uvx p6xer-mcp-server
 
 ```bash
 # Clone the repo
-git clone https://github.com/osama-ata/p6xer-mcp-server.git
+git clone https://github.com/awesome-aeco/p6xer-mcp-server.git
 cd p6xer-mcp-server
 
 # Install with uv (recommended)

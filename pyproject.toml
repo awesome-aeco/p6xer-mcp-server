@@ -21,10 +21,10 @@ classifiers = [
 dependencies = ["mcp[cli]>=1.6.0,<2.0.0", "pyp6xer>=1.16.0"]
 
 [project.urls]
-Homepage = "https://github.com/osama-ata/p6xer-mcp-server"
-Repository = "https://github.com/osama-ata/p6xer-mcp-server"
-Documentation = "https://github.com/osama-ata/p6xer-mcp-server#readme"
-Issues = "https://github.com/osama-ata/p6xer-mcp-server/issues"
+Homepage = "https://github.com/awesome-aeco/p6xer-mcp-server"
+Repository = "https://github.com/awesome-aeco/p6xer-mcp-server"
+Documentation = "https://github.com/awesome-aeco/p6xer-mcp-server#readme"
+Issues = "https://github.com/awesome-aeco/p6xer-mcp-server/issues"
 
 [project.scripts]
 p6xer-mcp-server = "p6xer_mcp_server.server:run"
