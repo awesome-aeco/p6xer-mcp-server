@@ -222,6 +222,10 @@ Every tool keeps its response under about 10,000 tokens, so a large schedule can
 
 Each file is parsed once and kept in memory, so repeat calls on the same file are fast (about 0.04 s instead of 1.6 s for a 20,000-activity file). The cache is keyed on the file's path, modified time and size, so an edited file is always read again. It holds 3 files and skips files over 64 MB on disk. Set `P6XER_CACHE_ENTRIES` (`0` turns it off) and `P6XER_CACHE_MAX_MB` to change that. A parsed file uses far more memory than its size on disk, so raise these with care.
 
+### File checks
+
+Each file is checked before it is parsed. Empty, zip, XML, binary and non-XER files give an error that says what is wrong. Fixable problems do not stop the read: `parse_xer_file` returns a `warnings` list for skipped blank lines, UTF-16 or Windows-1252 text, and a missing `%E` end marker (the file may be cut short).
+
 ### Status codes
 `TK_NotStart` · `TK_Active` · `TK_Complete`
 
