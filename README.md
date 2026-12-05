@@ -233,10 +233,20 @@ p6xer-mcp-server/
 ├── src/
 │   └── p6xer_mcp_server/
 │       ├── __init__.py
-│       └── server.py       # All tools, resources, and prompts
-├── manifest.json           # MCPB bundle manifest
-├── mcp.json                # MCP registry metadata
-├── smithery.yaml           # Smithery registry configuration
+│       ├── server.py           # Tools, resources, and prompts
+│       └── analysis.py         # DCMA 14-point assessment and schedule comparison
+├── tests/                      # pytest suite (run in CI)
+├── examples/                   # Synthetic sample XER files (baseline and update)
+├── .claude-plugin/plugin.json  # Claude plugin manifest
+├── .mcp.json                   # Plugin MCP server config (uvx)
+├── server.json                 # Official MCP Registry metadata
+├── glama.json                  # Glama listing ownership
+├── smithery.yaml               # Smithery registry configuration
+├── mcp.json                    # MCP listing metadata
+├── manifest.json               # Legacy MCPB manifest (bundles are no longer accepted by the Claude directory)
+├── llms.txt                    # Summary for AI crawlers
+├── AGENTS.md                   # Guidance for coding agents
+├── CHANGELOG.md
 ├── pyproject.toml
 └── README.md
 ```
