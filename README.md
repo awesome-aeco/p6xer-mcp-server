@@ -215,6 +215,9 @@ Generate an executive summary report for project.xer
 - `project_id` – numeric P6 project ID (e.g. `"1234"`)
 - `project_short_name` – project short name string (e.g. `"PROJ1"`)
 
+### Paging and response size
+Every tool keeps its response under about 10,000 tokens, so a large schedule cannot flood your assistant's context. Tools that return lists (`get_project_activities`, `get_critical_path`, `analyze_resource_utilization`, `get_resources`, `get_resource_assignments`, `get_wbs`, `get_relationships`, `get_calendars`) take `limit` (at most 500) and `offset`. Each response gives `total_matching`, `returned`, `truncated` and `next_offset`; when `truncated` is true, call again with `next_offset`. A page can hold fewer rows than `limit` when the rows are wide. `get_critical_path` leads with a summary before its list. `check_schedule_quality` always reports full counts in `summary` and lists up to `max_items_per_issue` (default 25) examples per issue type. `get_activity_detail` lists at most 50 predecessors, successors and assignments, with the full counts alongside.
+
 ### Status codes
 `TK_NotStart` · `TK_Active` · `TK_Complete`
 
@@ -297,7 +300,7 @@ No. See "How it compares" for servers that can.
 - No scheduling engine: it reads the dates and float stored in the XER and does not recalculate them.
 - DCMA metric 12 is not evaluated, and metrics 11, 13 and 14 are approximations (see the FAQ).
 - Date arithmetic ignores holidays.
-- Large XER files may be slow to parse.
+- Large XER files are parsed on every call, so each call on a 20,000-activity file takes a second or two.
 
 ---
 

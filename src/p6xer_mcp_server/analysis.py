@@ -68,6 +68,7 @@ def build_snapshot(xer, project_ids: set | None = None) -> dict:
     Uses list attributes of the parser collections instead of iterating the collections,
     because the relationship and resource collections are one-shot iterators.
     """
+    xer = getattr(xer, "raw", xer)  # accept the server's list wrapper or a raw Reader
     cal_hours = {}
     for c in getattr(xer.calendars, "_calendars", []):
         if getattr(c, "day_hr_cnt", None):

@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- Every tool response is capped at about 10,000 tokens. List tools take `limit` and `offset` and report `total_matching`, `returned`, `truncated` and `next_offset`. On a 20,000-activity file `get_critical_path` used to return about 9 MB and `check_schedule_quality` about 530 KB; both are now bounded.
+- `get_critical_path` starts with a summary (status split, negative-float count, earliest start, latest finish).
+- `check_schedule_quality` takes `max_items_per_issue` (default 25) and reports `details_truncated`.
+- `get_activity_detail` caps each list at 50 and reports the full counts.
+### Fixed
+- Resource and assignment data was silently lost: the parser's collections are one-shot, so a second loop over the same collection returned nothing. `get_earned_value` reported zero planned value, `get_resource_assignments` failed with an `_taskrsrc` error, and `get_activity_detail` could miss predecessors and resources. Files are now read into lists once.
+### Changed
+- `get_critical_path`, `get_resources`, `get_wbs` and `get_calendars` now return a page, not the whole list. Pass `limit` and `offset` to read further.
+- Tests build a 2,000-activity file and assert that every tool stays under the token budget and answers the same on repeat calls.
+
 ## [0.2.3] - 2026-12-05
 ### Fixed
 - `initialize` reported the MCP library's version (for example 1.30.0) as the server version. It now reports the package version, so clients and directories show the right number.
