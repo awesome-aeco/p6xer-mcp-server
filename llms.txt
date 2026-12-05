@@ -6,6 +6,8 @@ Install: `uvx p6xer-mcp-server` (PyPI). Claude Code: `claude mcp add p6xer -- uv
 
 ## Docs
 - [README](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/README.md): tools, install, example prompts, comparison with other P6 MCP servers, FAQ
+- [DCMA 14 metric definitions](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/docs/dcma.md): what each metric counts, thresholds and approximations
+- [DCMA comparison with PyP6Xer](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/docs/dcma-comparison.md): where and why the numbers differ
 - [Changelog](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/CHANGELOG.md)
 - [PyPI](https://pypi.org/project/p6xer-mcp-server/)
 - [Sample schedules](https://github.com/awesome-aeco/p6xer-mcp-server/tree/main/examples): two synthetic XER files (baseline and update) for trying the tools
