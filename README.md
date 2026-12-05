@@ -7,6 +7,7 @@ mcp-name: io.github.awesome-aeco/p6xer-mcp-server
 [![PyPI downloads](https://img.shields.io/pypi/dm/p6xer-mcp-server.svg)](https://pypi.org/project/p6xer-mcp-server/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-compatible-green.svg)](https://modelcontextprotocol.io)
+[![Featured in Awesome AECO](https://raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main/badges/featured-in-awesome-aeco.svg)](https://github.com/awesome-aeco/Awesome-AECO)
 
 A read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that lets AI assistants such as Claude, Cursor and VS Code analyze **Primavera P6 XER** schedule files: critical path, earned value, resource loading, the DCMA 14-point assessment, comparison of two schedule updates, WBS and relationships. It runs locally and reads files from your disk. It does not write to XER files and makes no network calls. Built on [PyP6XER](https://github.com/HassanEmam/PyP6Xer).
 
@@ -287,6 +288,13 @@ No. See "How it compares" for servers that can.
 - DCMA metric 12 is not evaluated, and metrics 11, 13 and 14 are approximations (see the FAQ).
 - Date arithmetic ignores holidays.
 - Large XER files may be slow to parse.
+
+---
+
+## Related
+
+- [Awesome AECO](https://github.com/awesome-aeco/Awesome-AECO) lists this server and other open-source tools for architecture, engineering, construction and operations. Find similar tools on [awesome-aeco.org](https://awesome-aeco.org/), or ask an AI assistant to check the catalog through [awesome-aeco-mcp](https://github.com/awesome-aeco/awesome-aeco-mcp).
+- [PyP6Xer](https://github.com/HassanEmam/PyP6Xer), the parser this server is built on.
 
 ---
 

@@ -11,6 +11,9 @@ Install: `uvx p6xer-mcp-server` (PyPI). Claude Code: `claude mcp add p6xer -- uv
 - [Sample schedules](https://github.com/awesome-aeco/p6xer-mcp-server/tree/main/examples): two synthetic XER files (baseline and update) for trying the tools
 - [Server source](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/src/p6xer_mcp_server/server.py)
 
+## Related
+- [Awesome AECO](https://github.com/awesome-aeco/Awesome-AECO): curated list of AECO tools that includes this server
+
 ## Scope
 - 15 tools, 3 resources, 2 prompts. All read-only. Includes `run_dcma_14_assessment` and `compare_xer_files`.
 - Input: .xer files on the local disk. No live P6 database or EPPM connection.
