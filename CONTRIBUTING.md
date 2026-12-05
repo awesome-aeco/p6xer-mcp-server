@@ -9,6 +9,7 @@ git clone https://github.com/awesome-aeco/p6xer-mcp-server.git
 cd p6xer-mcp-server
 uv sync
 uv run mcp dev src/p6xer_mcp_server/server.py   # MCP Inspector
+uv run pytest                                    # tests
 ```
 
 ## Guidelines

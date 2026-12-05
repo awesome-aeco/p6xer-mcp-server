@@ -1,0 +1,84 @@
+ERMHDR	20.12	2027-03-01	Project	admin	Administrator	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	PROJECT
+%F	proj_id	proj_short_name	last_recalc_date	plan_start_date	scd_end_date	clndr_id	project_flag
+%R	1	WF-UPD	2027-03-01 08:00	2027-01-04 08:00	2027-09-13 08:00	1	Y
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt
+%R	1	Y	Five-day week			CA_Base	8	40	172	2080
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	phase_id	parent_wbs_id	ev_user_pct	ev_etc_user_value	orig_cost	indep_remain_total_cost	ann_dscnt_rate_pct	dscnt_period_type	indep_remain_work_qty	anticip_start_date	anticip_end_date	ev_compute_type	ev_etc_compute_type	guid	tmpl_guid	est_wt
+%R	10	1	1	1	Y	Y	WS_Open	WF	Warehouse Fit-out (synthetic example)																
+%R	11	1	1	2	N	Y	WS_Open	SITE	Site and structure		10														
+%R	12	1	1	3	N	Y	WS_Open	FIT	Fit-out and MEP		10														
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	rsrc_name	rsrc_short_name	rsrc_type
+%R	1		1	Civil crew	CIV	RT_Labor
+%R	2		1	MEP crew	MEP	RT_Labor
+%R	3		1	Finishing crew	FIN	RT_Labor
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	task_type	duration_type	status_code	task_code	task_name	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	target_drtn_hr_cnt	cstr_date	cstr_type	act_start_date	act_end_date	early_start_date	early_end_date	late_start_date	late_end_date	target_start_date	target_end_date
+%R	1000	1	11	1	100	TT_Mile	DT_FixedDUR2	TK_Complete	A1000	Notice to proceed	-104	0	0	0			2027-01-04 08:00	2027-01-04 08:00	2027-01-04 08:00	2027-01-04 08:00	2026-12-16 08:00	2026-12-16 08:00	2027-01-04 08:00	2027-01-04 08:00
+%R	1001	1	11	1	100	TT_Task	DT_FixedDUR2	TK_Complete	A1010	Mobilize site	-104	0	0	40			2027-01-04 08:00	2027-01-08 08:00	2027-01-04 08:00	2027-01-08 08:00	2026-12-16 08:00	2026-12-22 08:00	2027-01-04 08:00	2027-01-08 08:00
+%R	1002	1	11	1	100	TT_Task	DT_FixedDUR2	TK_Complete	A1020	Site survey and setup	-104	0	0	24			2027-01-11 08:00	2027-01-13 08:00	2027-01-11 08:00	2027-01-13 08:00	2026-12-23 08:00	2026-12-25 08:00	2027-01-11 08:00	2027-01-13 08:00
+%R	1003	1	11	1	100	TT_Task	DT_FixedDUR2	TK_Complete	A1030	Demolish existing partitions	-80	0	0	80			2027-01-11 08:00	2027-01-22 08:00	2027-01-11 08:00	2027-01-22 08:00	2026-12-28 08:00	2027-01-08 08:00	2027-01-14 08:00	2027-01-25 08:00
+%R	1004	1	11	1	100	TT_Task	DT_FixedDUR2	TK_Complete	A1040	Structural steel repairs	-80	0	0	144			2027-01-25 08:00	2027-02-17 08:00	2027-01-25 08:00	2027-02-17 08:00	2027-01-11 08:00	2027-02-03 08:00	2027-01-26 08:00	2027-02-15 08:00
+%R	1005	1	11	1	40	TT_Task	DT_FixedDUR2	TK_Active	A1050	Roof waterproofing	912	0	56	96			2027-01-18 08:00		2027-01-18 08:00	2027-03-09 08:00	2027-07-30 08:00	2027-08-16 08:00	2027-01-19 08:00	2027-02-03 08:00
+%R	1006	1	12	1	30	TT_Task	DT_FixedDUR2	TK_Active	A1060	Underslab services	-112	0	56	80			2027-02-18 08:00		2027-02-18 08:00	2027-03-09 08:00	2027-02-04 08:00	2027-02-17 08:00	2027-02-16 08:00	2027-03-01 08:00
+%R	1007	1	11	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1070	Slab on grade	-112	0	56	56					2027-03-10 08:00	2027-03-18 08:00	2027-02-18 08:00	2027-02-26 08:00	2027-03-02 08:00	2027-03-10 08:00
+%R	1008	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1080	Wall framing	-112	0	80	80					2027-03-19 08:00	2027-04-01 08:00	2027-03-01 08:00	2027-03-12 08:00	2027-03-11 08:00	2027-03-24 08:00
+%R	1009	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1090	MEP rough-in	-112	0	480	480					2027-04-02 08:00	2027-06-24 08:00	2027-03-15 08:00	2027-06-04 08:00	2027-03-25 08:00	2027-06-16 08:00
+%R	1010	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1100	Fire protection install	640	0	96	96					2027-04-09 08:00	2027-04-26 08:00	2027-07-30 08:00	2027-08-16 08:00	2027-06-21 08:00	2027-07-06 08:00
+%R	1011	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1110	Drywall	-112	0	144	144					2027-06-25 08:00	2027-07-20 08:00	2027-06-07 08:00	2027-06-30 08:00	2027-06-17 08:00	2027-07-06 08:00
+%R	1012	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1120	Ceiling grid	-112	0	48	48					2027-07-21 08:00	2027-07-28 08:00	2027-07-01 08:00	2027-07-08 08:00	2027-07-07 08:00	2027-07-14 08:00
+%R	1013	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1130	Flooring	-112	0	64	64					2027-07-29 08:00	2027-08-09 08:00	2027-07-09 08:00	2027-07-20 08:00	2027-07-15 08:00	2027-07-26 08:00
+%R	1014	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1135	Epoxy floor sealing	-112	0	32	32					2027-08-10 08:00	2027-08-13 08:00	2027-07-21 08:00	2027-07-26 08:00	2027-08-10 08:00	2027-08-13 08:00
+%R	1015	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1140	Painting	-112	0	56	56					2027-08-16 08:00	2027-08-24 08:00	2027-07-27 08:00	2027-08-04 08:00	2027-07-27 08:00	2027-08-04 08:00
+%R	1016	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1150	Racking installation	-112	0	80	80					2027-08-23 08:00	2027-09-03 08:00	2027-08-03 08:00	2027-08-16 08:00	2027-08-03 08:00	2027-08-16 08:00
+%R	1017	1	12	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1160	Commissioning	-112	0	40	40	2027-08-23 08:00	CS_MEOB			2027-09-06 08:00	2027-09-10 08:00	2027-08-17 08:00	2027-08-23 08:00	2027-08-17 08:00	2027-08-23 08:00
+%R	1018	1	12	1	0	TT_FinMile	DT_FixedDUR2	TK_NotStart	A1170	Handover	0	0	0	0					2027-09-13 08:00	2027-09-13 08:00	2027-09-13 08:00	2027-09-13 08:00	2027-08-24 08:00	2027-08-24 08:00
+%R	1019	1	11	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	A1180	Landscaping	1072	0	48	48					2027-03-01 08:00	2027-03-08 08:00	2027-09-03 08:00	2027-09-10 08:00	2027-01-11 08:00	2027-01-18 08:00
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	5000	1001	1000	1	1	PR_FS	0
+%R	5001	1002	1001	1	1	PR_FS	0
+%R	5002	1003	1001	1	1	PR_FS	0
+%R	5003	1004	1003	1	1	PR_FS	0
+%R	5004	1005	1003	1	1	PR_SS	24
+%R	5005	1006	1004	1	1	PR_FS	0
+%R	5006	1007	1006	1	1	PR_FS	0
+%R	5007	1008	1007	1	1	PR_FS	0
+%R	5008	1009	1008	1	1	PR_FS	0
+%R	5009	1010	1009	1	1	PR_SS	40
+%R	5010	1011	1009	1	1	PR_FS	0
+%R	5011	1012	1011	1	1	PR_FS	0
+%R	5012	1013	1012	1	1	PR_FS	0
+%R	5013	1016	1015	1	1	PR_FS	-16
+%R	5014	1017	1010	1	1	PR_FS	0
+%R	5015	1017	1016	1	1	PR_FS	0
+%R	5016	1018	1017	1	1	PR_FS	0
+%R	5017	1019	1001	1	1	PR_FS	0
+%R	5018	1003	1002	1	1	PR_FS	0
+%R	5019	1017	1005	1	1	PR_FS	0
+%R	5020	1014	1013	1	1	PR_FS	0
+%R	5021	1015	1014	1	1	PR_FS	0
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	rsrc_id	target_qty	remain_qty	act_reg_qty	target_cost	remain_cost	act_reg_cost
+%R	7000	1001	1	1	40	0	40	1800	0	1800
+%R	7001	1002	1	1	24	0	24	1080	0	1080
+%R	7002	1003	1	1	80	0	80	3600	0	3600
+%R	7003	1004	1	1	144	0	144	6480	0	6480
+%R	7004	1006	1	2	80	80	0	3600	3600	0
+%R	7005	1007	1	1	56	56	0	2520	2520	0
+%R	7006	1008	1	3	80	80	0	3600	3600	0
+%R	7007	1009	1	2	480	480	0	21600	21600	0
+%R	7008	1010	1	2	96	96	0	4320	4320	0
+%R	7009	1011	1	3	144	144	0	6480	6480	0
+%R	7010	1012	1	3	48	48	0	2160	2160	0
+%R	7011	1013	1	3	64	64	0	2880	2880	0
+%R	7012	1014	1	3	32	32	0	1440	1440	0
+%R	7013	1015	1	3	56	56	0	2520	2520	0
+%R	7014	1017	1	2	40	40	0	1800	1800	0
+%E

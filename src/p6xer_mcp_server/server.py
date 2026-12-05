@@ -2,7 +2,7 @@
 Primavera P6 XER MCP Server
 ============================
 A full-featured MCP server for PyP6XER, exposing:
-  • 13 Tools   – parse, query, analyze, and quality-check XER schedules
+  • 15 Tools   – parse, query, analyze, quality-check and compare XER schedules
   • 3 Resources – live project / activities / resources data feeds
   • 2 Prompts   – guided analysis and reporting prompt generators
 
@@ -28,6 +28,8 @@ except ImportError:
     sys.exit(1)
 
 # ── PyP6XER ──────────────────────────────────────────────────────────────────
+from p6xer_mcp_server.analysis import build_snapshot, compare_snapshots, dcma14
+
 try:
     from xerparser.reader import Reader  # type: ignore
 except ImportError:
@@ -334,9 +336,11 @@ def check_schedule_quality(
         open_acts = [a for a in acts if getattr(a, "status_code", "") in ("TK_NotStart", "TK_Active")]
 
         # Use relation table for accurate pred/succ detection
-        tasks_with_preds = {getattr(r, "task_id",      None) for r in xer.relations}
-        tasks_with_succs = {getattr(r, "pred_task_id", None) for r in xer.relations}
-        tasks_with_rsrc  = {getattr(a, "task_id",      None) for a in xer.activityresources}
+        # Read the underlying lists: the parser's relation and resource collections are one-shot iterators.
+        relations = list(getattr(xer.relations, "task_pred", []))
+        tasks_with_preds = {getattr(r, "task_id",      None) for r in relations}
+        tasks_with_succs = {getattr(r, "pred_task_id", None) for r in relations}
+        tasks_with_rsrc  = {getattr(a, "task_id",      None) for a in getattr(xer.activityresources, "_taskrsrc", [])}
 
         issues: dict[str, list] = {
             "no_predecessors":        [],
@@ -364,7 +368,7 @@ def check_schedule_quality(
                 issues["no_successors"].append(ref)
 
             if dur is not None:
-                dur_days = float(dur) / HOURS_PER_DAY
+                dur_days = float(dur)  # already in days (activity.duration)
                 if dur_days > long_duration_days:
                     issues["long_duration"].append({**ref, "duration_days": round(dur_days, 1)})
 
@@ -719,6 +723,61 @@ def get_activity_detail(file_path: str, task_code: str) -> dict:
             for a in xer.activityresources if getattr(a, "task_id", None) == tid
         ]
         return detail
+    except Exception as e:
+        return {"error": str(e)}
+
+
+@mcp.tool()
+def run_dcma_14_assessment(
+    file_path: str,
+    project_id: str | None = None,
+    project_short_name: str | None = None,
+    high_float_days: float = 44,
+    high_duration_days: float = 44,
+) -> dict:
+    """
+    DCMA 14-point schedule assessment: logic, leads, lags, relationship types, hard
+    constraints, high float, negative float, high duration, invalid dates, resources,
+    missed tasks, critical path test, CPLI and BEI.
+
+    Each metric returns its value, the DCMA threshold, a pass/fail/info status and a list
+    of offending activities. Metrics 11 (missed tasks), 13 (CPLI) and 14 (BEI) use the
+    target dates stored in the XER as the baseline and are approximations. Metric 12
+    (critical path test) needs a scheduling engine and is reported as not_evaluated.
+    """
+    try:
+        xer = _load(file_path)
+        acts = _filter_activities(xer, project_id, project_short_name)
+        ids = {getattr(a, "proj_id", None) for a in acts}
+        snap = build_snapshot(xer, ids)
+        result = dcma14(snap, high_float_days=high_float_days, high_duration_days=high_duration_days)
+        result["file_path"] = file_path
+        return result
+    except Exception as e:
+        return {"error": str(e)}
+
+
+@mcp.tool()
+def compare_xer_files(
+    old_file_path: str,
+    new_file_path: str,
+    max_items: int = 50,
+) -> dict:
+    """
+    Compare two XER files (for example a baseline and a monthly update, or two revisions).
+
+    Matches activities on activity code and reports added, removed and changed activities
+    (status, duration, float, constraint, early date shifts), added, removed and changed
+    relationships, activities that entered or left the critical path, the shift in project
+    finish, and the largest float losses. Lists are limited to max_items entries.
+    """
+    try:
+        old = build_snapshot(_load(old_file_path))
+        new = build_snapshot(_load(new_file_path))
+        result = compare_snapshots(old, new, max_items=max(1, int(max_items)))
+        result["old_file_path"] = old_file_path
+        result["new_file_path"] = new_file_path
+        return result
     except Exception as e:
         return {"error": str(e)}
 

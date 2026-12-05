@@ -5,11 +5,11 @@ name: p6xer-mcp-server
 displayName: "P6XER — Primavera P6 Schedule Analyzer"
 description: |
   Parse, analyze, and quality-check Primavera P6 XER schedule files.
-  Provides 13 tools for critical path analysis, earned value management,
+  Provides 15 tools for critical path analysis, earned value management,
   resource utilization, DCMA schedule quality checks, WBS, calendars,
   and more — all accessible to AI assistants via the Model Context Protocol.
 
-version: "0.1.3"
+version: "0.2.0"
 license: MIT
 homepage: https://github.com/awesome-aeco/p6xer-mcp-server
 repository: https://github.com/awesome-aeco/p6xer-mcp-server

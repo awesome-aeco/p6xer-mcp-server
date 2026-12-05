@@ -1,11 +1,18 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-12-05
+### Added
+- `run_dcma_14_assessment` tool: all 14 DCMA metrics with value, threshold, pass/fail status and offending activities. Metric 12 is reported as not evaluated; metrics 11, 13 and 14 use target dates as the baseline.
+- `compare_xer_files` tool: added, removed and changed activities and relationships between two XER files, finish shift, critical path changes and largest float losses.
+- Synthetic sample schedules in `examples/` and a "Try it in 60 seconds" README section.
+- Test suite (pytest) and a GitHub Actions workflow that runs it on Python 3.10 to 3.13 and checks the built package.
+- `llms.txt`, `AGENTS.md`, `glama.json`, `SECURITY.md` and `CONTRIBUTING.md`.
+### Fixed
+- `check_schedule_quality` flagged nearly every activity as having no successor: the parser's relationship collection is a one-shot iterator and was read twice.
+- `check_schedule_quality` never reported long-duration activities: durations that were already in days were divided by 8 again.
 ### Changed
 - Repository moved to the `awesome-aeco` organization; project URLs updated.
 - README: Python badge corrected to 3.10+, install sections merged, comparison with other P6 MCP servers, FAQ and limitations added.
-### Added
-- `llms.txt`, `AGENTS.md`, `glama.json`, `SECURITY.md` and `CONTRIBUTING.md`.
 
 ## [0.1.3] - 2026-03-25
 ### Fixed

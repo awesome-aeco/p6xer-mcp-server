@@ -8,17 +8,17 @@ mcp-name: io.github.osama-ata/p6xer-mcp-server
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-compatible-green.svg)](https://modelcontextprotocol.io)
 
-A read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that lets AI assistants such as Claude, Cursor and VS Code analyze **Primavera P6 XER** schedule files: critical path, earned value, resource loading, DCMA-style schedule quality checks, WBS and relationships. It runs locally and reads files from your disk. It does not write to XER files and makes no network calls. Built on [PyP6XER](https://github.com/HassanEmam/PyP6Xer).
+A read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that lets AI assistants such as Claude, Cursor and VS Code analyze **Primavera P6 XER** schedule files: critical path, earned value, resource loading, the DCMA 14-point assessment, comparison of two schedule updates, WBS and relationships. It runs locally and reads files from your disk. It does not write to XER files and makes no network calls. Built on [PyP6XER](https://github.com/HassanEmam/PyP6Xer).
 
 **Quick start:** `claude mcp add p6xer -- uvx p6xer-mcp-server`, then ask: *"Parse project.xer and show the critical path."*
 
-Exposes **13 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible AI client (Claude Desktop, Claude Code, Cursor, etc.) can interactively parse, query, and analyze `.xer` schedule files.
+Exposes **15 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible AI client (Claude Desktop, Claude Code, Cursor, etc.) can interactively parse, query, and analyze `.xer` schedule files.
 
 ---
 
 ## 🚀 Features
 
-### 🔧 Tools (13)
+### 🔧 Tools (15)
 
 | Tool | Description |
 |------|-------------|
@@ -26,7 +26,9 @@ Exposes **13 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible A
 | `get_project_activities` | Activities with filters: project_id, project_short_name, status, task_type |
 | `get_critical_path` | Critical path activities (float ≤ 0), sorted by early start |
 | `analyze_resource_utilization` | Planned/actual hours & costs per resource; over-allocation flags |
-| `check_schedule_quality` | DCMA-style check: missing logic, long durations, high float, unresourced tasks |
+| `check_schedule_quality` | Quick check: missing logic, long durations, high float, unresourced tasks |
+| `run_dcma_14_assessment` | DCMA 14-point assessment with value, threshold, pass/fail and offending activities per metric |
+| `compare_xer_files` | Compare two XER files: added, removed and changed activities and relationships, finish shift, critical path changes |
 | `get_resources` | List resources, optionally filtered by type |
 | `get_resource_assignments` | Resource–activity assignments with enriched names and costs |
 | `get_wbs` | Work Breakdown Structure hierarchy |
@@ -148,6 +150,40 @@ claude mcp add p6xer -- uvx p6xer-mcp-server
 
 ---
 
+## Try it in 60 seconds
+
+The repository includes two synthetic schedules (invented data, MIT licensed): a baseline and a later update of a small warehouse fit-out, in [`examples/`](examples/).
+
+```bash
+git clone https://github.com/awesome-aeco/p6xer-mcp-server.git
+cd p6xer-mcp-server
+claude mcp add p6xer -- uvx p6xer-mcp-server
+```
+
+Then ask your assistant:
+
+```
+Run the DCMA 14-point assessment on examples/warehouse-fitout-update.xer
+
+Compare examples/warehouse-fitout-baseline.xer with examples/warehouse-fitout-update.xer
+and tell me what moved the finish date
+```
+
+For the update file, `run_dcma_14_assessment` returns (abridged):
+
+| # | Metric | Value | Limit | Status |
+|---|--------|-------|-------|--------|
+| 1 | Logic | 6.7% | at most 5% | fail |
+| 2 | Leads | 1 | 0 | fail |
+| 4 | Finish-to-start share | 88.2% | at least 90% | fail |
+| 7 | Negative float | 11 activities | 0 | fail |
+| 12 | Critical path test | not evaluated | | |
+| 13 | CPLI | 0.9 | at least 0.95 | fail |
+
+and `compare_xer_files` reports a 20 calendar day finish shift, one added activity (`A1135`), one removed (`A1190`) and the changed relationship `A1090` to `A1100`.
+
+---
+
 ## 💬 Example Prompts
 
 Once connected:
@@ -220,7 +256,7 @@ Several MCP servers read P6 data. This table lists what each documents in its ow
 
 | Project | Input | Runs | Writes data | Notes |
 |---|---|---|---|---|
-| **p6xer-mcp-server** (this repo) | XER files | Local, stdio | No | 13 read-only tools, PyPI/uvx install, DCMA-style checks, earned value |
+| **p6xer-mcp-server** (this repo) | XER files | Local, stdio | No | 15 read-only tools, PyPI/uvx install, DCMA 14-point assessment, schedule comparison, earned value |
 | [p6-mcp](https://github.com/shamshirialireza/p6-mcp) | XER files and live P6 EPPM | Local, stdio/HTTP/Docker | Optional, off by default | Larger tool set, DCMA 14-point, baseline comparison |
 | [pyp6xer-mcp](https://github.com/paulieb89/pyp6xer-mcp) | XER files | Local or hosted URL | XER edit and export | Works from ChatGPT and Claude.ai through a remote URL |
 | [p6-mcp (nizarhamza)](https://github.com/nizarhamza/p6-mcp) | Live P6 Professional database | Local, Windows | Yes, with safeguards | What-if analysis and write-back |
@@ -239,7 +275,7 @@ No. It only reads the file you point it at, and the code makes no network reques
 Any `.xer` export that PyP6XER can parse. Export from P6 with File > Export > Primavera PM (XER).
 
 **Does it run the 14 DCMA metrics?**
-Not yet. `check_schedule_quality` covers missing logic, long durations, high float and unresourced tasks. The full DCMA 14-point assessment is planned.
+Yes: `run_dcma_14_assessment` reports all 14. Metric 12 (critical path test) is not evaluated because it needs a scheduling engine. Metrics 11 (missed tasks), 13 (CPLI) and 14 (BEI) use the target dates stored in the XER as the baseline, so treat them as approximations.
 
 **Can it connect to a live P6 database or P6 EPPM?**
 No. See "How it compares" for servers that can.
@@ -247,8 +283,9 @@ No. See "How it compares" for servers that can.
 ## Limitations
 
 - Read-only, local stdio only. No hosted endpoint, Docker image or HTTP transport.
-- No baseline comparison or schedule diff between two XER files.
-- Quality checks are DCMA-style, not the full 14 metrics.
+- No scheduling engine: it reads the dates and float stored in the XER and does not recalculate them.
+- DCMA metric 12 is not evaluated, and metrics 11, 13 and 14 are approximations (see the FAQ).
+- Date arithmetic ignores holidays.
 - Large XER files may be slow to parse.
 
 ---
