@@ -1190,9 +1190,42 @@ def xer_reporting_prompt(file_path: str, report_type: str = "executive") -> str:
 # Entry point
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def run() -> None:
-    """Run the MCP server via console script entry point."""
-    mcp.run()
+def _parse_args(argv: list[str] | None = None):
+    """Command-line options. Defaults give the normal local stdio server; flags and P6XER_* variables
+    switch on the optional HTTP transport (for Docker or a self-hosted setup)."""
+    import argparse
+
+    ap = argparse.ArgumentParser(
+        prog="p6xer-mcp-server",
+        description="Read-only Primavera P6 XER analysis over MCP. Default: stdio, for local clients.",
+    )
+    ap.add_argument("--transport", choices=["stdio", "streamable-http"],
+                    default=os.environ.get("P6XER_TRANSPORT", "stdio"),
+                    help="stdio (default) or streamable-http (env P6XER_TRANSPORT)")
+    ap.add_argument("--host", default=os.environ.get("P6XER_HOST", "127.0.0.1"),
+                    help="HTTP bind address, default 127.0.0.1 (env P6XER_HOST)")
+    ap.add_argument("--port", type=int, default=_env_int("P6XER_PORT", 8000),
+                    help="HTTP port, default 8000 (env P6XER_PORT)")
+    ap.add_argument("--version", action="version", version=f"p6xer-mcp-server {__version__}")
+    return ap.parse_args(argv)
+
+
+def run(argv: list[str] | None = None) -> None:
+    """Console script entry point. Stdio unless --transport streamable-http is given."""
+    args = _parse_args(argv)
+    if args.transport == "stdio":
+        mcp.run()
+        return
+    if args.host not in ("127.0.0.1", "localhost", "::1"):
+        print(f"p6xer-mcp-server: listening on {args.host}:{args.port} with no authentication. "
+              "Anyone who can reach this port can read any XER file this process can read. "
+              "Bind to localhost, or put it behind your own authentication.", file=sys.stderr)
+    if _V2:
+        mcp.run("streamable-http", host=args.host, port=args.port)
+    else:
+        mcp.settings.host = args.host
+        mcp.settings.port = args.port
+        mcp.run("streamable-http")
 
 
 if __name__ == "__main__":
