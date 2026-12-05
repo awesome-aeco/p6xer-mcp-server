@@ -1,0 +1,755 @@
+{
+ "generated_by": "tools/sample_gen.py",
+ "rules": "see the module docstring",
+ "samples": {
+  "holiday-calendar": {
+   "activities": {
+    "H100": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-01-04",
+     "early_start": "2027-01-04",
+     "late_finish": "2027-01-05",
+     "late_start": "2027-01-05",
+     "status": "TK_NotStart",
+     "target_finish": "2027-01-04",
+     "target_start": "2027-01-04",
+     "total_float_days": 1,
+     "total_float_hours": 8,
+     "type": "TT_Mile"
+    },
+    "H110": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-01-15",
+     "early_start": "2027-01-05",
+     "late_finish": "2027-01-16",
+     "late_start": "2027-01-06",
+     "status": "TK_NotStart",
+     "target_finish": "2027-01-15",
+     "target_start": "2027-01-05",
+     "total_float_days": 1,
+     "total_float_hours": 8,
+     "type": "TT_Task"
+    },
+    "H120": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-01-21",
+     "early_start": "2027-01-19",
+     "late_finish": "2027-01-21",
+     "late_start": "2027-01-19",
+     "status": "TK_NotStart",
+     "target_finish": "2027-01-21",
+     "target_start": "2027-01-19",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "H130": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-01-28",
+     "early_start": "2027-01-22",
+     "late_finish": "2027-01-28",
+     "late_start": "2027-01-22",
+     "status": "TK_NotStart",
+     "target_finish": "2027-01-28",
+     "target_start": "2027-01-22",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "H140": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-17",
+     "early_start": "2027-01-29",
+     "late_finish": "2027-02-17",
+     "late_start": "2027-01-29",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-17",
+     "target_start": "2027-01-29",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "H150": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-03-01",
+     "early_start": "2027-02-18",
+     "late_finish": "2027-03-01",
+     "late_start": "2027-02-18",
+     "status": "TK_NotStart",
+     "target_finish": "2027-03-01",
+     "target_start": "2027-02-18",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "H160": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-03-06",
+     "early_start": "2027-02-18",
+     "late_finish": "2027-03-18",
+     "late_start": "2027-03-02",
+     "status": "TK_NotStart",
+     "target_finish": "2027-03-06",
+     "target_start": "2027-02-18",
+     "total_float_days": 10,
+     "total_float_hours": 80,
+     "type": "TT_Task"
+    },
+    "H170": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-03-29",
+     "early_start": "2027-03-02",
+     "late_finish": "2027-03-29",
+     "late_start": "2027-03-02",
+     "status": "TK_NotStart",
+     "target_finish": "2027-03-29",
+     "target_start": "2027-03-02",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "H180": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-04-12",
+     "early_start": "2027-03-30",
+     "late_finish": "2027-04-12",
+     "late_start": "2027-03-30",
+     "status": "TK_NotStart",
+     "target_finish": "2027-04-12",
+     "target_start": "2027-03-30",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "H190": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-01-05",
+     "early_start": "2027-01-05",
+     "late_finish": "2027-02-23",
+     "late_start": "2027-02-23",
+     "status": "TK_NotStart",
+     "target_finish": "2027-01-05",
+     "target_start": "2027-01-05",
+     "total_float_days": 32,
+     "total_float_hours": 256,
+     "type": "TT_Task"
+    },
+    "H200": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-14",
+     "early_start": "2027-01-06",
+     "late_finish": "2027-04-04",
+     "late_start": "2027-02-24",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-14",
+     "target_start": "2027-01-06",
+     "total_float_days": 49,
+     "total_float_hours": 392,
+     "type": "TT_Task"
+    },
+    "H210": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-24",
+     "early_start": "2027-02-17",
+     "late_finish": "2027-04-12",
+     "late_start": "2027-04-05",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-24",
+     "target_start": "2027-02-17",
+     "total_float_days": 33,
+     "total_float_hours": 264,
+     "type": "TT_Task"
+    },
+    "H220": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-04-13",
+     "early_start": "2027-04-13",
+     "late_finish": "2027-04-13",
+     "late_start": "2027-04-13",
+     "status": "TK_NotStart",
+     "target_finish": "2027-04-13",
+     "target_start": "2027-04-13",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_FinMile"
+    }
+   },
+   "calendars": 3,
+   "critical": [
+    "H120",
+    "H130",
+    "H140",
+    "H150",
+    "H170",
+    "H180",
+    "H220"
+   ],
+   "description": "Three calendars (five-day and six-day with three holidays, seven-day), mixed calendar links with lag 0. H100 and H110 show one day of float although they drive the path: the five-day successor cannot start on the six-day predecessor's Saturday, so the predecessor could finish one six-day working day later.",
+   "holidays": [
+    "2027-01-18",
+    "2027-02-15",
+    "2027-02-16"
+   ],
+   "project_finish": "2027-04-13",
+   "relationships": 14
+  },
+  "relationship-types": {
+   "activities": {
+    "X100": {
+     "actual_finish": "2027-01-04",
+     "critical": false,
+     "early_finish": "2027-01-04",
+     "early_start": "2027-01-04",
+     "late_finish": "2027-01-08",
+     "late_start": "2027-01-08",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-04",
+     "target_start": "2027-01-04",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Mile"
+    },
+    "X110": {
+     "actual_finish": "2027-01-18",
+     "critical": false,
+     "early_finish": "2027-01-18",
+     "early_start": "2027-01-05",
+     "late_finish": "2027-01-22",
+     "late_start": "2027-01-11",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-18",
+     "target_start": "2027-01-05",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "X120": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-12",
+     "early_start": "2027-01-19",
+     "late_finish": "2027-02-19",
+     "late_start": "2027-01-25",
+     "status": "TK_Active",
+     "target_finish": "2027-02-05",
+     "target_start": "2027-01-12",
+     "total_float_days": 5,
+     "total_float_hours": 40,
+     "type": "TT_Task"
+    },
+    "X130": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-19",
+     "early_start": "2027-02-01",
+     "late_finish": "2027-02-19",
+     "late_start": "2027-02-01",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-12",
+     "target_start": "2027-01-25",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "X140": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-03-05",
+     "early_start": "2027-02-18",
+     "late_finish": "2027-03-05",
+     "late_start": "2027-02-18",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-26",
+     "target_start": "2027-02-11",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "X150": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-03-09",
+     "early_start": "2027-03-04",
+     "late_finish": "2027-04-21",
+     "late_start": "2027-04-16",
+     "status": "TK_NotStart",
+     "target_finish": "2027-03-02",
+     "target_start": "2027-02-25",
+     "total_float_days": 31,
+     "total_float_hours": 248,
+     "type": "TT_Task"
+    },
+    "X160": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-04-22",
+     "early_start": "2027-02-18",
+     "late_finish": "2027-04-22",
+     "late_start": "2027-02-18",
+     "status": "TK_NotStart",
+     "target_finish": "2027-04-15",
+     "target_start": "2027-02-11",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_LOE"
+    },
+    "X170": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-04-14",
+     "early_start": "2027-03-11",
+     "late_finish": "2027-04-14",
+     "late_start": "2027-03-11",
+     "status": "TK_NotStart",
+     "target_finish": "2027-04-07",
+     "target_start": "2027-03-04",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "X180": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-04-21",
+     "early_start": "2027-04-15",
+     "late_finish": "2027-04-21",
+     "late_start": "2027-04-15",
+     "status": "TK_NotStart",
+     "target_finish": "2027-04-14",
+     "target_start": "2027-04-08",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "X190": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-08",
+     "early_start": "2027-02-01",
+     "late_finish": "2027-04-22",
+     "late_start": "2027-04-15",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-01",
+     "target_start": "2027-01-25",
+     "total_float_days": 53,
+     "total_float_hours": 424,
+     "type": "TT_Task"
+    },
+    "X200": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-04-22",
+     "early_start": "2027-04-22",
+     "late_finish": "2027-04-22",
+     "late_start": "2027-04-22",
+     "status": "TK_NotStart",
+     "target_finish": "2027-04-15",
+     "target_start": "2027-04-15",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_FinMile"
+    }
+   },
+   "data_date": "2027-02-01",
+   "description": "All four relationship types (X120 to X130 has an SS and an FF link), a lead, positive lags, two hard constraints, an LOE activity, one activity with no successor path to speak of, baseline (target) dates one week earlier than forecast for incomplete work.",
+   "hard_constraints": [
+    "X170",
+    "X180"
+   ],
+   "lags": 4,
+   "leads": 1,
+   "links": [
+    {
+     "lag_days": 0,
+     "pred": "X100",
+     "succ": "X110",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 0,
+     "pred": "X110",
+     "succ": "X120",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 5,
+     "pred": "X120",
+     "succ": "X130",
+     "type": "PR_SS"
+    },
+    {
+     "lag_days": 0,
+     "pred": "X120",
+     "succ": "X130",
+     "type": "PR_FF"
+    },
+    {
+     "lag_days": -2,
+     "pred": "X130",
+     "succ": "X140",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 2,
+     "pred": "X140",
+     "succ": "X150",
+     "type": "PR_FF"
+    },
+    {
+     "lag_days": 3,
+     "pred": "X140",
+     "succ": "X170",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 3,
+     "pred": "X150",
+     "succ": "X180",
+     "type": "PR_SF"
+    },
+    {
+     "lag_days": 0,
+     "pred": "X170",
+     "succ": "X180",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 0,
+     "pred": "X180",
+     "succ": "X200",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 0,
+     "pred": "X110",
+     "succ": "X190",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 0,
+     "pred": "X140",
+     "succ": "X160",
+     "type": "PR_SS"
+    }
+   ],
+   "loe_activities": [
+    "X160"
+   ],
+   "project_finish": "2027-04-22",
+   "relationship_types": {
+    "PR_FF": 2,
+    "PR_FS": 7,
+    "PR_SF": 1,
+    "PR_SS": 2
+   },
+   "relationships": 12
+  },
+  "resource-loaded": {
+   "activities": {
+    "R100": {
+     "actual_finish": "2027-01-06",
+     "critical": false,
+     "early_finish": "2027-01-06",
+     "early_start": "2027-01-04",
+     "late_finish": "2027-01-21",
+     "late_start": "2027-01-19",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-06",
+     "target_start": "2027-01-04",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "R110": {
+     "actual_finish": "2027-01-13",
+     "critical": false,
+     "early_finish": "2027-01-13",
+     "early_start": "2027-01-07",
+     "late_finish": "2027-01-28",
+     "late_start": "2027-01-22",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-13",
+     "target_start": "2027-01-07",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "R120": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-11",
+     "early_start": "2027-01-14",
+     "late_finish": "2027-02-11",
+     "late_start": "2027-01-29",
+     "status": "TK_Active",
+     "target_finish": "2027-02-11",
+     "target_start": "2027-01-14",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "R130": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-19",
+     "early_start": "2027-02-12",
+     "late_finish": "2027-02-19",
+     "late_start": "2027-02-12",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-19",
+     "target_start": "2027-02-12",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "R140": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-26",
+     "early_start": "2027-02-22",
+     "late_finish": "2027-02-26",
+     "late_start": "2027-02-22",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-26",
+     "target_start": "2027-02-22",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "R150": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-03-19",
+     "early_start": "2027-03-01",
+     "late_finish": "2027-03-19",
+     "late_start": "2027-03-01",
+     "status": "TK_NotStart",
+     "target_finish": "2027-03-19",
+     "target_start": "2027-03-01",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "R160": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-03-22",
+     "early_start": "2027-03-22",
+     "late_finish": "2027-03-22",
+     "late_start": "2027-03-22",
+     "status": "TK_NotStart",
+     "target_finish": "2027-03-22",
+     "target_start": "2027-03-22",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_FinMile"
+    }
+   },
+   "assignments": 12,
+   "data_date": "2027-02-08",
+   "description": "Four resources (labour, equipment, material), twelve assignments, two complete, one at 60%, data date 2027-02-08.",
+   "earned_value": {
+    "actual_cost": 19420.0,
+    "cost_variance": -1780.0,
+    "cpi": 0.9083,
+    "eac": 71536.94,
+    "earned_value": 17640.0,
+    "planned_value": 64980,
+    "schedule_variance": -47340.0,
+    "spi": 0.2715
+   },
+   "per_resource": {
+    "CON": {
+     "assignments": 2,
+     "target_cost": 11900,
+     "target_qty": 85
+    },
+    "EXC": {
+     "assignments": 2,
+     "target_cost": 11400,
+     "target_qty": 120
+    },
+    "FRM": {
+     "assignments": 2,
+     "target_cost": 8640,
+     "target_qty": 144
+    },
+    "LAB": {
+     "assignments": 6,
+     "target_cost": 33040,
+     "target_qty": 944
+    }
+   },
+   "project_finish": "2027-03-22",
+   "resources": 4
+  },
+  "two-projects": {
+   "activities": {
+    "P100": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-01-08",
+     "early_start": "2027-01-04",
+     "late_finish": "2027-01-08",
+     "late_start": "2027-01-04",
+     "status": "TK_NotStart",
+     "target_finish": "2027-01-08",
+     "target_start": "2027-01-04",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "P110": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-05",
+     "early_start": "2027-01-11",
+     "late_finish": "2027-02-05",
+     "late_start": "2027-01-11",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-05",
+     "target_start": "2027-01-11",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "P120": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-08",
+     "early_start": "2027-02-08",
+     "late_finish": "2027-02-08",
+     "late_start": "2027-02-08",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-08",
+     "target_start": "2027-02-08",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_FinMile"
+    },
+    "Q100": {
+     "actual_finish": "2027-01-20",
+     "critical": false,
+     "early_finish": "2027-01-20",
+     "early_start": "2027-01-11",
+     "late_finish": "2027-01-26",
+     "late_start": "2027-01-15",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-20",
+     "target_start": "2027-01-11",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "Q110": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-11",
+     "early_start": "2027-01-21",
+     "late_finish": "2027-02-11",
+     "late_start": "2027-01-27",
+     "status": "TK_Active",
+     "target_finish": "2027-02-11",
+     "target_start": "2027-01-21",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "Q120": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-25",
+     "early_start": "2027-02-12",
+     "late_finish": "2027-02-25",
+     "late_start": "2027-02-12",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-25",
+     "target_start": "2027-02-12",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "Q130": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-26",
+     "early_start": "2027-02-26",
+     "late_finish": "2027-02-26",
+     "late_start": "2027-02-26",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-26",
+     "target_start": "2027-02-26",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_FinMile"
+    }
+   },
+   "description": "Two projects in one file with different data dates; filters by project must not mix them.",
+   "links": [
+    {
+     "lag_days": 0,
+     "pred": "P100",
+     "succ": "P110",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 0,
+     "pred": "P110",
+     "succ": "P120",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 0,
+     "pred": "Q100",
+     "succ": "Q110",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 0,
+     "pred": "Q110",
+     "succ": "Q120",
+     "type": "PR_FS"
+    },
+    {
+     "lag_days": 0,
+     "pred": "Q120",
+     "succ": "Q130",
+     "type": "PR_FS"
+    }
+   ],
+   "projects": {
+    "ALPHA": {
+     "activities": 3,
+     "complete": 0,
+     "data_date": "2027-01-04",
+     "finish": "2027-02-08",
+     "in_progress": 0,
+     "not_started": 3,
+     "relationships": 2
+    },
+    "BRAVO": {
+     "activities": 4,
+     "complete": 1,
+     "data_date": "2027-02-01",
+     "finish": "2027-02-26",
+     "in_progress": 1,
+     "not_started": 2,
+     "relationships": 3
+    }
+   }
+  }
+ }
+}

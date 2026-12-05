@@ -187,6 +187,17 @@ def _d(val: Any) -> str | None:
     return str(val) if val is not None else None
 
 
+def _is_critical(a) -> bool:
+    """Incomplete activity with total float of zero or less. Level-of-effort and WBS summary activities
+    take their dates from other work and have no float of their own, so they are never critical."""
+    return (
+        getattr(a, "total_float_hr_cnt", None) is not None
+        and float(getattr(a, "total_float_hr_cnt", 1)) <= 0
+        and getattr(a, "status_code", "") != "TK_Complete"
+        and getattr(a, "task_type", "") not in ("TT_LOE", "TT_WBS")
+    )
+
+
 def _activity_dict(a) -> dict:
     return {
         "task_id":            _s(getattr(a, "task_id", None)),
@@ -394,9 +405,7 @@ def get_critical_path(
         critical = sorted(
             [
                 a for a in acts
-                if getattr(a, "total_float_hr_cnt", None) is not None
-                and float(getattr(a, "total_float_hr_cnt", 1)) <= 0
-                and getattr(a, "status_code", "") != "TK_Complete"
+                if _is_critical(a)
             ],
             key=lambda a: str(getattr(a, "early_start_date", None) or ""),
         )
@@ -784,9 +793,7 @@ def get_schedule_summary(
         milestones  = sum(1 for a in acts if getattr(a, "task_type", "") in ("TT_Mile", "TT_FinMile"))
         critical    = sum(
             1 for a in acts
-            if getattr(a, "total_float_hr_cnt", None) is not None
-            and float(getattr(a, "total_float_hr_cnt", 1)) <= 0
-            and getattr(a, "status_code", "") != "TK_Complete"
+            if _is_critical(a)
         )
         starts  = [getattr(a, "target_start_date", None) or getattr(a, "early_start_date", None) for a in acts]
         ends    = [getattr(a, "target_end_date",   None) or getattr(a, "early_end_date",   None) for a in acts]
@@ -858,7 +865,8 @@ def get_earned_value(
 
             cpi = round(ev / ac,  4) if ac > 0 else None
             spi = round(ev / pv,  4) if pv > 0 else None
-            eac = round(pv / cpi, 2) if cpi and cpi > 0 else None
+            # EAC = budget / CPI, taken from the unrounded ratio so the 4-digit CPI above does not skew it.
+            eac = round(pv / (ev / ac), 2) if ac > 0 and ev > 0 else None
 
             results.append({
                 "project":           _s(getattr(proj, "proj_short_name", None)),
@@ -1020,9 +1028,7 @@ def xer_project_resource(file_path: str, project_id: str) -> str:
         not_start = sum(1 for a in acts if getattr(a, "status_code", "") == "TK_NotStart")
         critical  = sum(
             1 for a in acts
-            if getattr(a, "total_float_hr_cnt", None) is not None
-            and float(getattr(a, "total_float_hr_cnt", 1)) <= 0
-            and getattr(a, "status_code", "") != "TK_Complete"
+            if _is_critical(a)
         )
         scd_start = getattr(proj, "scd_start_date", getattr(proj, "plan_start_date", "N/A"))
         scd_end   = getattr(proj, "scd_end_date",   getattr(proj, "plan_end_date",   "N/A"))

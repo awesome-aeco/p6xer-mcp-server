@@ -1,0 +1,45 @@
+ERMHDR	20.12	2027-01-04	Project	admin	Administrator	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	PROJECT
+%F	proj_id	proj_short_name	last_recalc_date	plan_start_date	scd_end_date	clndr_id	project_flag
+%R	1	RELTYPES	2027-02-01 08:00	2027-01-04 08:00	2027-04-22 08:00	1	Y
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt
+%R	1	Y	Five-day week			CA_Base	8	40	160	2080
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	parent_wbs_id
+%R	10	1	1	1	Y	Y	WS_Open	RT	Relationship types sample	
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	rsrc_name	rsrc_short_name	rsrc_type
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	task_type	duration_type	status_code	task_code	task_name	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	target_drtn_hr_cnt	cstr_date	cstr_type	act_start_date	act_end_date	early_start_date	early_end_date	late_start_date	late_end_date	target_start_date	target_end_date
+%R	1000	1	1	1	100	TT_Mile	DT_FixedDUR2	TK_Complete	X100	Notice to proceed	0	0	0	0			2027-01-04 08:00	2027-01-04 08:00	2027-01-04 08:00	2027-01-04 08:00	2027-01-08 08:00	2027-01-08 08:00	2027-01-04 08:00	2027-01-04 08:00
+%R	1001	1	1	1	100	TT_Task	DT_FixedDUR2	TK_Complete	X110	Design freeze	0	0	0	80			2027-01-05 08:00	2027-01-18 08:00	2027-01-05 08:00	2027-01-18 08:00	2027-01-11 08:00	2027-01-22 08:00	2027-01-05 08:00	2027-01-18 08:00
+%R	1002	1	1	1	50	TT_Task	DT_FixedDUR2	TK_Active	X120	Procure steel	40	0	80	160			2027-01-19 08:00		2027-01-19 08:00	2027-02-12 08:00	2027-01-25 08:00	2027-02-19 08:00	2027-01-12 08:00	2027-02-05 08:00
+%R	1003	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	X130	Fabricate steel	0	0	120	120					2027-02-01 08:00	2027-02-19 08:00	2027-02-01 08:00	2027-02-19 08:00	2027-01-25 08:00	2027-02-12 08:00
+%R	1004	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	X140	Erect steel	0	0	96	96					2027-02-18 08:00	2027-03-05 08:00	2027-02-18 08:00	2027-03-05 08:00	2027-02-11 08:00	2027-02-26 08:00
+%R	1005	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	X150	Inspect steel	248	0	32	32					2027-03-04 08:00	2027-03-09 08:00	2027-04-16 08:00	2027-04-21 08:00	2027-02-25 08:00	2027-03-02 08:00
+%R	1006	1	1	1	0	TT_LOE	DT_FixedDUR2	TK_NotStart	X160	Site office running costs	0	0	368	368					2027-02-18 08:00	2027-04-22 08:00	2027-02-18 08:00	2027-04-22 08:00	2027-02-11 08:00	2027-04-15 08:00
+%R	1007	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	X170	Fit-out	0	0	200	200	2027-03-11 08:00	CS_MSO			2027-03-11 08:00	2027-04-14 08:00	2027-03-11 08:00	2027-04-14 08:00	2027-03-04 08:00	2027-04-07 08:00
+%R	1008	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	X180	Testing	0	0	40	40	2027-04-28 08:00	CS_MEOB			2027-04-15 08:00	2027-04-21 08:00	2027-04-15 08:00	2027-04-21 08:00	2027-04-08 08:00	2027-04-14 08:00
+%R	1009	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	X190	Dependent works with no successor	424	0	48	48					2027-02-01 08:00	2027-02-08 08:00	2027-04-15 08:00	2027-04-22 08:00	2027-01-25 08:00	2027-02-01 08:00
+%R	1010	1	1	1	0	TT_FinMile	DT_FixedDUR2	TK_NotStart	X200	Handover	0	0	0	0					2027-04-22 08:00	2027-04-22 08:00	2027-04-22 08:00	2027-04-22 08:00	2027-04-15 08:00	2027-04-15 08:00
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	5000	1001	1000	1	1	PR_FS	0
+%R	5001	1002	1001	1	1	PR_FS	0
+%R	5002	1003	1002	1	1	PR_SS	40
+%R	5003	1003	1002	1	1	PR_FF	0
+%R	5004	1004	1003	1	1	PR_FS	-16
+%R	5005	1005	1004	1	1	PR_FF	16
+%R	5006	1007	1004	1	1	PR_FS	24
+%R	5007	1008	1005	1	1	PR_SF	24
+%R	5008	1008	1007	1	1	PR_FS	0
+%R	5009	1010	1008	1	1	PR_FS	0
+%R	5010	1009	1001	1	1	PR_FS	0
+%R	5011	1006	1004	1	1	PR_SS	0
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	rsrc_id	target_qty	remain_qty	act_reg_qty	target_cost	remain_cost	act_reg_cost
+%E

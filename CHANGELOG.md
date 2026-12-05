@@ -2,14 +2,15 @@
 
 ## [Unreleased]
 ### Added
+- Four more sample schedules in `examples/samples/` (holidays and three calendars, resource-loaded with earned value, all four relationship types with a lead, lags, constraints and baseline dates, and two projects in one file), each with expected results in `tests/expected/samples.json`. They come from `tools/sample_gen.py`, a deterministic generator with its own day-level scheduling rules, so the expected dates, float and totals are worked out independently of the server. A test regenerates the files and fails if they drift. The samples are synthetic, not P6 exports, and their calendars carry no holiday data (see the generator's docstring).
 - `docs/dcma.md`: what each of the 14 metrics counts, its population, threshold and approximations.
 - `docs/dcma-comparison.md`: this server's DCMA results next to PyP6Xer 2.0's `DCMA14` on the bundled examples, with the reason for every difference. Notable: PyP6Xer inverts the CPLI formula, misses mandatory and "on or before" constraints, and flags completed work as having invalid dates.
 - Tests pin both sides' numbers, so the comparison page cannot go stale.
-
-## [Unreleased]
-### Added
 - Tests that fail CI if the tool schema grows past about 6,000 tokens (it is about 4,300 now), if server code imports a network module or a tool opens a connection, or if a 20,000-activity file breaks the response budget (opt-in with `P6XER_SCALE=1`, run on one CI job).
 - Windows and macOS test jobs.
+### Fixed
+- `get_earned_value` computed EAC from the CPI after rounding it to four decimals, so EAC could be off by tens of currency units (71,540.24 instead of 71,536.94 on the new resource sample). It now uses the unrounded ratio.
+- Level-of-effort and WBS summary activities are no longer listed as critical in `get_critical_path`, the critical count of `get_schedule_summary` and the resource prompt; they take their dates from other work and have no float of their own.
 
 ## [0.4.0] - 2026-12-05
 ### Added
