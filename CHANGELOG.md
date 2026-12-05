@@ -1,6 +1,12 @@
 # Changelog
 
 ## [Unreleased]
+### Added
+- Files are checked before parsing. An empty file, a zip, an XML export, a binary file, a file with no `ERMHDR` header (not a P6 XER file or edited) and a file with no PROJECT table each give a specific message that says what to do.
+- `parse_xer_file` returns `warnings` when it had to adjust the file: blank lines skipped, a UTF-16 file converted, a non-UTF-8 file read as Windows-1252, or a missing `%E` end marker (the file may be cut short).
+### Fixed
+- Blank lines no longer crash the parser with "list index out of range".
+- Accented characters in Windows-1252 files are kept; the parser used to drop them silently.
 ### Changed
 - Each file is parsed once and kept in a small in-memory cache, keyed on its path, modified time and size. On a 20,000-activity file (5.3 MB) the first call takes about 1.6 s and later calls about 0.04 s. An edited or replaced file is read again. Set `P6XER_CACHE_ENTRIES` (default 3, `0` turns the cache off) and `P6XER_CACHE_MAX_MB` (default 64) to tune it.
 - Parsed collections are tuples, so a tool cannot change a cached file by accident.

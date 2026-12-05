@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 import threading
 from collections import OrderedDict
 from typing import Any
@@ -32,6 +33,7 @@ except ImportError:
 # ── PyP6XER ──────────────────────────────────────────────────────────────────
 from p6xer_mcp_server import __version__
 from p6xer_mcp_server.analysis import build_snapshot, compare_snapshots, dcma14
+from p6xer_mcp_server.xer_input import XerFormatError, prepare  # noqa: F401
 
 try:
     from xerparser.reader import Reader  # type: ignore
@@ -75,8 +77,9 @@ class _Xer:
         "activityresources": "_taskrsrc",
     }
 
-    def __init__(self, reader: Reader):
+    def __init__(self, reader: Reader, warnings: list[str] | None = None):
         self.raw = reader
+        self.warnings = tuple(warnings or ())
         for name, backing in self._BACKING.items():
             collection = getattr(reader, name, None)
             items = getattr(collection, backing, None)
@@ -108,6 +111,22 @@ def _cache_clear() -> None:
         _CACHE_STATS.update(hits=0, misses=0)
 
 
+def _parse(file_path: str) -> _Xer:
+    """Check the file's bytes, clean them if needed, and parse."""
+    with open(file_path, "rb") as fh:
+        raw = fh.read()
+    prepared = prepare(raw, os.path.basename(file_path))
+    if not prepared.changed:
+        return _Xer(Reader(file_path), prepared.warnings)
+    fd, tmp = tempfile.mkstemp(suffix=".xer")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as out:
+            out.write(prepared.text)
+        return _Xer(Reader(tmp), prepared.warnings)
+    finally:
+        os.unlink(tmp)
+
+
 def _load(file_path: str) -> _Xer:
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"XER file not found: {file_path}")
@@ -124,7 +143,7 @@ def _load(file_path: str) -> _Xer:
                 _CACHE_STATS["hits"] += 1
                 return cached
 
-    parsed = _Xer(Reader(file_path))
+    parsed = _parse(file_path)
     if cacheable:
         with _CACHE_LOCK:
             _CACHE_STATS["misses"] += 1
@@ -291,6 +310,7 @@ def parse_xer_file(file_path: str) -> dict:
             "total_calendars":     len(list(xer.calendars)),
             "total_wbs":           len(list(xer.wbss)),
             "total_relationships": len(list(xer.relations)),
+            **({"warnings": list(xer.warnings)} if xer.warnings else {}),
         }
     except Exception as e:
         return {"error": str(e)}
