@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0] - 2026-12-05
 ### Added
 - All 15 tools carry a title and the hints `readOnlyHint`, `idempotentHint`, `destructiveHint=false` and `openWorldHint=false`. Every tool only reads a local file. Directories and clients that ask for read-only hints (including the Claude directory) can now see them.
 - Files are checked before parsing. An empty file, a zip, an XML export, a binary file, a file with no `ERMHDR` header (not a P6 XER file or edited) and a file with no PROJECT table each give a specific message that says what to do.
