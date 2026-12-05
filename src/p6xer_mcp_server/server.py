@@ -42,7 +42,7 @@ from mcp.types import ToolAnnotations
 
 # ── PyP6XER ──────────────────────────────────────────────────────────────────
 from p6xer_mcp_server import __version__
-from p6xer_mcp_server.analysis import build_snapshot, compare_snapshots, dcma14
+from p6xer_mcp_server.analysis import build_snapshot, compare_snapshots, dcma14, parse_date, trend_series
 from p6xer_mcp_server.xer_input import XerFormatError, prepare  # noqa: F401
 
 try:
@@ -1001,6 +1001,64 @@ def compare_xer_files(
         result = compare_snapshots(old, new, max_items=max(1, int(max_items)))
         result["old_file_path"] = old_file_path
         result["new_file_path"] = new_file_path
+        return result
+    except Exception as e:
+        return {"error": str(e)}
+
+
+MAX_TREND_FILES = 36
+
+
+@mcp.tool(title="Analyze schedule trend over a folder of updates", annotations=READ_ONLY)
+def analyze_schedule_trend(
+    folder_path: str,
+    project_short_name: str | None = None,
+    max_files: int = 24,
+    milestone_limit: int = 10,
+) -> dict:
+    """
+    Trend over a folder of XER updates of one project, for example monthly updates.
+
+    Reads the .xer files directly inside folder_path (not subfolders), orders them by data date, and returns
+    one row per update: project finish and its drift against the previous update and the first one, percent
+    complete by activity count, critical and negative-float counts, average float, how many activities lost
+    5 days of float or more since the previous update, and the DCMA pass and fail counts with each metric's
+    value. Also lists the milestones that moved most. Files that cannot be read are listed under `skipped`.
+    If a file holds several projects, pass project_short_name to follow one. At most max_files files
+    (default 24, limit 36, newest kept when there are more). Activities are matched on activity code.
+    """
+    try:
+        if not os.path.isdir(folder_path):
+            raise FileNotFoundError(f"Folder not found: {folder_path}")
+        max_files = max(2, min(int(max_files), MAX_TREND_FILES))
+        names = sorted(n for n in os.listdir(folder_path) if n.lower().endswith(".xer"))
+        loaded, skipped = [], []
+        for name in names:
+            full = os.path.join(folder_path, name)
+            try:
+                xer = _load(full)
+                ids = None
+                if project_short_name:
+                    ids = {getattr(p, "proj_id", None) for p in xer.projects
+                           if getattr(p, "proj_short_name", "") == project_short_name}
+                    if not ids:
+                        skipped.append({"file": name, "reason": f"no project named {project_short_name}"})
+                        continue
+                loaded.append((name, build_snapshot(xer, ids)))
+            except Exception as e:
+                skipped.append({"file": name, "reason": str(e)[:200]})
+        if len(loaded) < 2:
+            return {"error": f"Need at least two readable .xer files in {folder_path}; found {len(loaded)}.",
+                    "skipped": skipped}
+        loaded.sort(key=lambda it: (it[1]["data_date"] is None, it[1]["data_date"] or parse_date("1900-01-01"), it[0]))
+        dropped = max(0, len(loaded) - max_files)
+        loaded = loaded[dropped:]
+        result = trend_series(loaded, milestone_limit=max(1, int(milestone_limit)))
+        result.update({
+            "folder_path": folder_path, "files_used": len(loaded), "older_files_dropped": dropped, "skipped": skipped,
+            "note": ("Updates are ordered by data date. Activities and milestones are matched on activity code. "
+                     "Float is in working days of each activity's calendar; dates come from the file, not a recalculation."),
+        })
         return result
     except Exception as e:
         return {"error": str(e)}

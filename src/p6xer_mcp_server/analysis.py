@@ -285,6 +285,183 @@ def _shift_days(a: datetime | None, b: datetime | None) -> int | None:
     return (b.date() - a.date()).days
 
 
+SKIP_TYPES = ("TT_LOE", "TT_WBS")
+
+
+def _start(t):
+    return parse_date(t["actual_start"]) or parse_date(t["early_start"])
+
+
+def _finish(t):
+    return parse_date(t["actual_finish"]) or parse_date(t["early_finish"])
+
+
+def _add_working_days(d: datetime, n: float) -> datetime:
+    """Move d by n Monday-Friday days (negative moves back). Fractions are rounded to whole days."""
+    n = int(round(n))
+    step = 1 if n >= 0 else -1
+    while n:
+        d += timedelta(days=step)
+        if d.weekday() < 5:
+            n -= step
+    return d
+
+
+def driving_path(snap: dict, max_len: int = 60) -> list[str]:
+    """Activity codes on the longest chain that sets the project finish, in order.
+
+    Starts at the activity with the latest finish and walks back along the relationship that fixes each
+    activity's date: the predecessor whose constraint date (its start or finish plus the lag, as the link type
+    says) is the latest and lands within one working day of the successor's date. The walk stops at the first
+    activity that has started, because its dates are actuals, not driven by its predecessors. Level-of-effort
+    and WBS summary activities are ignored. Calendar-blind: it uses the dates stored in the file and
+    Monday to Friday counting, so holidays can hide a link whose gap is longer than one working day.
+    """
+    by = {t["code"]: t for t in snap["tasks"] if t["type"] not in SKIP_TYPES and _finish(t)}
+    if not by:
+        return []
+    preds: dict[str, list[dict]] = {}
+    for r in snap["relations"]:
+        if r["succ"] in by and r["pred"] in by:
+            preds.setdefault(r["succ"], []).append(r)
+    cur = max(by.values(), key=lambda t: (_finish(t), _start(t) or _finish(t)))
+    path, seen = [cur["code"]], {cur["code"]}
+    while len(path) < max_len and cur["status"] == "TK_NotStart":
+        best = None
+        for r in preds.get(cur["code"], []):
+            p = by[r["pred"]]
+            kind = r["type"]
+            from_date = (_finish(p) if kind in ("PR_FS", "PR_FF") else _start(p))
+            to_date = (_start(cur) if kind in ("PR_FS", "PR_SS") else _finish(cur))
+            if from_date is None or to_date is None:
+                continue
+            due = _add_working_days(from_date, r["lag_days"])
+            gap = working_days_between(due, to_date)
+            if gap > 1 or gap < 0 or p["code"] in seen:
+                continue
+            key = (-gap, due, -(p["float_days"] if p["float_days"] is not None else 0))
+            if best is None or key > best[0]:
+                best = (key, p)
+        if best is None:
+            break
+        cur = best[1]
+        path.append(cur["code"])
+        seen.add(cur["code"])
+    return path[::-1]
+
+
+def slip_analysis(old: dict, new: dict, changed: list, rel_added: list, rel_removed: list, rel_changed: list,
+                  max_drivers: int = 15) -> dict:
+    """Rank what moved the project finish between two updates, using the new driving path.
+
+    Each driver is a change on the old or new driving path: a duration change, an added or removed activity,
+    a logic change on one of its links, a constraint change, or a status change. Only duration changes and
+    added activities carry a number (working days of the activity's own calendar, taken as Monday to Friday
+    for the total); logic, constraint and progress changes are listed without one because their effect depends
+    on the network. Whatever the numbers do not explain is reported as unexplained, usually progress against the
+    data date, lags and calendars.
+    """
+    o = {t["code"]: t for t in old["tasks"]}
+    n = {t["code"]: t for t in new["tasks"]}
+    p_old, p_new = driving_path(old), driving_path(new)
+    on_path = set(p_old) | set(p_new)
+    shift_cal = _shift_days(old["project_finish"], new["project_finish"])
+    f_old, f_new = old["project_finish"], new["project_finish"]
+    shift_wd = working_days_between(f_old, f_new) if f_old and f_new else None
+    change_by_code = {c["task_code"]: c["changes"] for c in changed}
+
+    drivers = []
+    finished_old_path = 0
+    for code in sorted(on_path):
+        ch = change_by_code.get(code, {})
+        base = {"task_code": code, "task_name": (n.get(code) or o.get(code))["name"],
+                "on_new_driving_path": code in p_new, "on_old_driving_path": code in p_old}
+        if code in n and code not in o:
+            drivers.append({**base, "cause": "added_activity", "effect_working_days": n[code]["duration_days"],
+                            "detail": "Activity is new and drives the finish."})
+            continue
+        if code in o and code not in n:
+            drivers.append({**base, "cause": "removed_activity", "effect_working_days": -(o[code]["duration_days"] or 0),
+                            "detail": "Activity was on the old driving path and is gone."})
+            continue
+        if "duration_days" in ch and ch["duration_days"]["from"] is not None and ch["duration_days"]["to"] is not None:
+            delta = round(ch["duration_days"]["to"] - ch["duration_days"]["from"], 2)
+            old_float = o[code]["float_days"]
+            absorbed = 0.0
+            if delta > 0 and code not in p_old and old_float is not None and old_float > 0:
+                absorbed = round(min(delta, old_float), 2)  # float it had before the change absorbs part of the growth
+            effect = round(delta - absorbed, 2) if delta > 0 else (delta if code in p_old else 0.0)
+            detail = f"Duration {ch['duration_days']['from']} to {ch['duration_days']['to']} working days."
+            if absorbed:
+                detail += f" It had {old_float} days of float, which absorbed {absorbed}."
+            drivers.append({**base, "cause": "duration_change", "effect_working_days": effect, "detail": detail})
+        if "constraint" in ch:
+            drivers.append({**base, "cause": "constraint_change", "effect_working_days": None,
+                            "detail": f"Constraint {ch['constraint']['from']} to {ch['constraint']['to']}."})
+        if "status" in ch:
+            if code in p_new:
+                drivers.append({**base, "cause": "progress", "effect_working_days": None,
+                                "detail": f"Status {ch['status']['from']} to {ch['status']['to']}."})
+            elif ch["status"]["to"] == "TK_Complete":
+                finished_old_path += 1
+    for r in rel_added:
+        if r["succ"] in on_path:
+            drivers.append({"task_code": r["succ"], "task_name": (n.get(r["succ"]) or {}).get("name"),
+                            "on_new_driving_path": r["succ"] in p_new, "on_old_driving_path": r["succ"] in p_old,
+                            "cause": "logic_added", "effect_working_days": None,
+                            "detail": f"New {r['type']} link from {r['pred']} to {r['succ']}, lag {r['lag_days']} days."})
+    for r in rel_removed:
+        if r["succ"] in on_path:
+            drivers.append({"task_code": r["succ"], "task_name": (n.get(r["succ"]) or o.get(r["succ"]) or {}).get("name"),
+                            "on_new_driving_path": r["succ"] in p_new, "on_old_driving_path": r["succ"] in p_old,
+                            "cause": "logic_removed", "effect_working_days": None,
+                            "detail": f"{r['type']} link from {r['pred']} to {r['succ']} was removed."})
+    for r in rel_changed:
+        if r["succ"] in on_path:
+            drivers.append({"task_code": r["succ"], "task_name": (n.get(r["succ"]) or {}).get("name"),
+                            "on_new_driving_path": r["succ"] in p_new, "on_old_driving_path": r["succ"] in p_old,
+                            "cause": "logic_changed", "effect_working_days": None,
+                            "detail": f"Link {r['pred']} to {r['succ']}: {r['from']} to {r['to']}."})
+
+    # Only the new path adds to the finish; changes on the old path are context when the path moved.
+    explained = round(sum(d["effect_working_days"] for d in drivers
+                          if d["effect_working_days"] is not None and d["on_new_driving_path"]), 2)
+    drivers.sort(key=lambda d: (not d["on_new_driving_path"], d["effect_working_days"] is None,
+                                -abs(d["effect_working_days"] or 0), d["task_code"]))
+    unexplained = None if shift_wd is None else round(shift_wd - explained, 2)
+    entered = [c for c in p_new if c not in p_old]
+    # Work that finished since the old update leaves the path because it is done, not because the path moved.
+    left = [c for c in p_old if c not in p_new and not (c in n and n[c]["status"] == "TK_Complete")]
+    hints = []
+    if unexplained:
+        links = sorted({d["task_code"] for d in drivers if d["cause"].startswith("logic_") and d["on_new_driving_path"]})
+        if links:
+            hints.append("link changes on the driving path (" + ", ".join(links) + ")")
+        if old["data_date"] and new["data_date"] and old["data_date"] != new["data_date"]:
+            hints.append(f"progress against the data date ({str(old['data_date'])[:10]} to {str(new['data_date'])[:10]})")
+        if any(d["cause"] == "constraint_change" for d in drivers):
+            hints.append("constraint changes")
+    return {
+        "finish_shift_calendar_days": shift_cal,
+        "finish_shift_working_days": shift_wd,
+        "explained_working_days": explained,
+        "unexplained_working_days": unexplained,
+        "unexplained_likely_from": hints,
+        "old_driving_path": p_old,
+        "new_driving_path": p_new,
+        "path_changed": bool(entered or left),
+        "entered_driving_path": entered,
+        "left_driving_path": left,
+        "drivers": drivers[:max_drivers],
+        "drivers_total": len(drivers),
+        "completed_old_path_activities": finished_old_path,
+        "note": ("Approximate and calendar-blind. Numbers are working-day changes in duration of activities on "
+                 "the new driving path; the sum may differ from the finish shift because of progress against the "
+                 "data date, lags, constraints and calendars (the unexplained part). "
+                 "The driving path follows the dates stored in the file, not a recalculation."),
+    }
+
+
 def compare_snapshots(old: dict, new: dict, max_items: int = 50) -> dict:
     o = {t["code"]: t for t in old["tasks"]}
     n = {t["code"]: t for t in new["tasks"]}
@@ -354,5 +531,71 @@ def compare_snapshots(old: dict, new: dict, max_items: int = 50) -> dict:
         "entered_critical_path": sorted(cn - co),
         "left_critical_path": sorted(co - cn),
         "largest_float_losses": worst,
+        "slip_analysis": slip_analysis(old, new, changed, rel_added, rel_removed, rel_changed),
         "note": "Activities are matched on activity code. Lists are limited to max_items entries.",
     }
+
+
+# ── trend over a series of updates ───────────────────────────────────────────────────────────────────────────
+
+MILESTONE_TYPES = ("TT_Mile", "TT_FinMile")
+
+
+def trend_row(label: str, snap: dict) -> dict:
+    """One update's headline numbers for the trend series."""
+    real = [t for t in snap["tasks"] if t["type"] not in SKIP_TYPES]
+    inc = [t for t in real if t["status"] != "TK_Complete"]
+    floats = [t["float_days"] for t in inc if t["float_days"] is not None]
+    dcma = dcma14(snap, max_offenders=0)
+    return {
+        "file": label,
+        "data_date": str(snap["data_date"])[:10] if snap["data_date"] else None,
+        "project_finish": str(snap["project_finish"])[:10] if snap["project_finish"] else None,
+        "activities": len(real),
+        "percent_complete_by_count": _pct(len(real) - len(inc), len(real)),
+        "critical": sum(1 for t in inc if t["float_days"] is not None and t["float_days"] <= 0),
+        "negative_float": sum(1 for t in inc if t["float_days"] is not None and t["float_days"] < 0),
+        "average_float_days": round(sum(floats) / len(floats), 1) if floats else None,
+        "dcma_passed": dcma["passed"], "dcma_failed": dcma["failed"],
+        "dcma_values": {m["number"]: m["value"] for m in dcma["metrics"]},
+    }
+
+
+def trend_series(items: list[tuple[str, dict]], milestone_limit: int = 10, erosion_days: float = 5.0) -> dict:
+    """Trend over updates already sorted by data date. items = [(file label, snapshot)]."""
+    rows = [trend_row(label, snap) for label, snap in items]
+    first_finish = parse_date(rows[0]["project_finish"]) if rows else None
+    prev_finish = None
+    prev_snap = None
+    for row, (_, snap) in zip(rows, items):
+        fin = parse_date(row["project_finish"])
+        row["finish_drift_vs_previous_days"] = (fin.date() - prev_finish.date()).days if fin and prev_finish else None
+        row["finish_drift_vs_first_days"] = (fin.date() - first_finish.date()).days if fin and first_finish else None
+        if prev_snap is not None:
+            before = {t["code"]: t for t in prev_snap["tasks"]}
+            row["float_eroded_activities"] = sum(
+                1 for t in snap["tasks"]
+                if t["code"] in before and t["status"] != "TK_Complete" and t["type"] not in SKIP_TYPES
+                and t["float_days"] is not None and before[t["code"]]["float_days"] is not None
+                and before[t["code"]]["float_days"] - t["float_days"] >= erosion_days)
+        else:
+            row["float_eroded_activities"] = None
+        prev_finish, prev_snap = fin or prev_finish, snap
+
+    series: dict[str, dict] = {}
+    for i, (_, snap) in enumerate(items):
+        for t in snap["tasks"]:
+            if t["type"] in MILESTONE_TYPES and _finish(t):
+                series.setdefault(t["code"], {"name": t["name"], "dates": {}})["dates"][i] = _finish(t)
+    milestones = []
+    for code, m in series.items():
+        idx = sorted(m["dates"])
+        moves = [(m["dates"][b].date() - m["dates"][a].date()).days for a, b in zip(idx, idx[1:])]
+        milestones.append({
+            "task_code": code, "task_name": m["name"], "seen_in_updates": len(idx),
+            "first_finish": str(m["dates"][idx[0]])[:10], "last_finish": str(m["dates"][idx[-1]])[:10],
+            "total_shift_days": (m["dates"][idx[-1]].date() - m["dates"][idx[0]].date()).days,
+            "largest_single_update_shift_days": max(moves, key=abs) if moves else 0,
+        })
+    milestones.sort(key=lambda m: (-abs(m["total_shift_days"]), m["task_code"]))
+    return {"updates": rows, "milestones": milestones[:milestone_limit], "milestones_total": len(milestones)}

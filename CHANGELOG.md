@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 ### Added
+- `analyze_schedule_trend` tool (16th tool): point it at a folder of XER updates and get one row per update (finish and its drift, percent complete, critical and negative-float counts, average float, activities that lost 5 or more days of float, DCMA pass and fail counts and values) plus the milestones that moved most. Files are ordered by data date, unreadable files are listed, at most 36 files.
+- `compare_xer_files` now returns `slip_analysis`: the driving path in both updates, which activities entered or left it, and a ranked list of drivers (duration change, added or removed activity, link or constraint change, progress) with working-day effects where they can be stated. Float on an activity that was off the path absorbs part of its growth, and what the numbers do not explain is reported as unexplained, with the likely source. It is calendar-blind and follows stored dates, not a recalculation.
+- `examples/series/`: four monthly updates of one project with known causes of slip, and `tests/expected/series.json` worked out by `tools/sample_gen.py`.
 - One-click install buttons for VS Code, VS Code Insiders and Cursor in the README, with the manual config for each.
 - Optional HTTP transport: `p6xer-mcp-server --transport streamable-http` (flags `--host`, `--port`; env `P6XER_TRANSPORT`, `P6XER_HOST`, `P6XER_PORT`). Stdio stays the default and behaves as before. HTTP mode has no authentication and prints a warning when bound to anything but localhost.
 - `Dockerfile` (non-root, serves HTTP on port 8000, `--transport stdio` also works) and a CI job that builds it and checks an `initialize` round trip over HTTP and stdio. No image is published yet.
