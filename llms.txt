@@ -1,0 +1,16 @@
+# p6xer-mcp-server
+
+> A read-only Model Context Protocol (MCP) server that lets AI assistants analyze Primavera P6 XER schedule files: critical path, earned value, resource utilization, DCMA-style schedule quality checks, WBS, calendars and relationships. Runs locally over stdio. Python, MIT licensed.
+
+Install: `uvx p6xer-mcp-server` (PyPI). Claude Code: `claude mcp add p6xer -- uvx p6xer-mcp-server`.
+
+## Docs
+- [README](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/README.md): tools, install, example prompts, comparison with other P6 MCP servers, FAQ
+- [Changelog](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/CHANGELOG.md)
+- [PyPI](https://pypi.org/project/p6xer-mcp-server/)
+- [Server source](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/src/p6xer_mcp_server/server.py)
+
+## Scope
+- 13 tools, 3 resources, 2 prompts. All read-only.
+- Input: .xer files on the local disk. No live P6 database or EPPM connection.
+- Not included: schedule write-back, baseline diff, full DCMA 14-point assessment.

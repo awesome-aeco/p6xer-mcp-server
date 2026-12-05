@@ -3,11 +3,14 @@
 mcp-name: io.github.osama-ata/p6xer-mcp-server
 
 [![PyPI version](https://badge.fury.io/py/p6xer-mcp-server.svg)](https://badge.fury.io/py/p6xer-mcp-server)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![PyPI downloads](https://img.shields.io/pypi/dm/p6xer-mcp-server.svg)](https://pypi.org/project/p6xer-mcp-server/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-compatible-green.svg)](https://modelcontextprotocol.io)
 
-A full-featured [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for **Primavera P6 XER** files, built on [PyP6XER](https://github.com/HassanEmam/PyP6Xer).
+A read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that lets AI assistants such as Claude, Cursor and VS Code analyze **Primavera P6 XER** schedule files: critical path, earned value, resource loading, DCMA-style schedule quality checks, WBS and relationships. It runs locally and reads files from your disk. It does not write to XER files and makes no network calls. Built on [PyP6XER](https://github.com/HassanEmam/PyP6Xer).
+
+**Quick start:** `claude mcp add p6xer -- uvx p6xer-mcp-server`, then ask: *"Parse project.xer and show the critical path."*
 
 Exposes **13 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible AI client (Claude Desktop, Claude Code, Cursor, etc.) can interactively parse, query, and analyze `.xer` schedule files.
 
@@ -50,7 +53,7 @@ Exposes **13 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible A
 
 ---
 
-## � Install from Store
+## Install
 
 ### Via PyPI (uvx — no install needed)
 ```bash
@@ -67,13 +70,13 @@ p6xer-mcp-server
 Search for `p6xer-mcp-server` on [smithery.ai](https://smithery.ai) and click Install.
 It will generate the correct Claude Desktop config automatically.
 
-### Via GitHub MCP Registry
-The server is listed in the GitHub MCP Registry. In Claude Code:
+### Claude Code
+The server is also listed in the official MCP Registry. In Claude Code:
 ```bash
 claude mcp add p6xer -- uvx p6xer-mcp-server
 ```
 
-### Claude Desktop config (after PyPI install)
+### Claude Desktop config
 ```json
 {
   "mcpServers": {
@@ -87,7 +90,7 @@ claude mcp add p6xer -- uvx p6xer-mcp-server
 
 ---
 
-## �📦 Installation
+## Install from source
 
 ```bash
 # Clone the repo
@@ -208,6 +211,45 @@ p6xer-mcp-server/
 - Python ≥ 3.10
 - `mcp[cli] >= 1.6.0, < 2.0.0`
 - `pyp6xer >= 1.16.0`
+
+---
+
+## How it compares
+
+Several MCP servers read P6 data. This table lists what each documents in its own README, checked 2026-12-05.
+
+| Project | Input | Runs | Writes data | Notes |
+|---|---|---|---|---|
+| **p6xer-mcp-server** (this repo) | XER files | Local, stdio | No | 13 read-only tools, PyPI/uvx install, DCMA-style checks, earned value |
+| [p6-mcp](https://github.com/shamshirialireza/p6-mcp) | XER files and live P6 EPPM | Local, stdio/HTTP/Docker | Optional, off by default | Larger tool set, DCMA 14-point, baseline comparison |
+| [pyp6xer-mcp](https://github.com/paulieb89/pyp6xer-mcp) | XER files | Local or hosted URL | XER edit and export | Works from ChatGPT and Claude.ai through a remote URL |
+| [p6-mcp (nizarhamza)](https://github.com/nizarhamza/p6-mcp) | Live P6 Professional database | Local, Windows | Yes, with safeguards | What-if analysis and write-back |
+
+Choose this server if you want a small, read-only tool that works on exported XER files without touching a live P6 database. Choose one of the others if you need live P6 access, schedule write-back or a hosted endpoint.
+
+## FAQ
+
+**How do I analyze a Primavera P6 XER file with Claude?**
+Install the server (`claude mcp add p6xer -- uvx p6xer-mcp-server` for Claude Code, or the config above for Claude Desktop), then ask Claude to parse a `.xer` file by its path.
+
+**Does it change my schedule or send data anywhere?**
+No. It only reads the file you point it at, and the code makes no network requests.
+
+**Which P6 versions and files work?**
+Any `.xer` export that PyP6XER can parse. Export from P6 with File > Export > Primavera PM (XER).
+
+**Does it run the 14 DCMA metrics?**
+Not yet. `check_schedule_quality` covers missing logic, long durations, high float and unresourced tasks. The full DCMA 14-point assessment is planned.
+
+**Can it connect to a live P6 database or P6 EPPM?**
+No. See "How it compares" for servers that can.
+
+## Limitations
+
+- Read-only, local stdio only. No hosted endpoint, Docker image or HTTP transport.
+- No baseline comparison or schedule diff between two XER files.
+- Quality checks are DCMA-style, not the full 14 metrics.
+- Large XER files may be slow to parse.
 
 ---
 
