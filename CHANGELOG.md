@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0] - 2026-12-05
 ### Added
 - Every tool response is capped at about 10,000 tokens. List tools take `limit` and `offset` and report `total_matching`, `returned`, `truncated` and `next_offset`. On a 20,000-activity file `get_critical_path` used to return about 9 MB and `check_schedule_quality` about 530 KB; both are now bounded.
 - `get_critical_path` starts with a summary (status split, negative-float count, earliest start, latest finish).
