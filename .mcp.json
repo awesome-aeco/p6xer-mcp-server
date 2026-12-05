@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "p6xer": {
+      "command": "uvx",
+      "args": ["p6xer-mcp-server"]
+    }
+  }
+}

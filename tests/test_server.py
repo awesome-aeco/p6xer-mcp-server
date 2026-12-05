@@ -95,3 +95,16 @@ def test_registry_name_matches_readme_and_versions_agree():
     assert meta["version"] == version
     assert all(p["version"] == version for p in meta["packages"])
     assert f'version: "{version}"' in (root / "smithery.yaml").read_text(encoding="utf-8")
+
+
+def test_plugin_manifest_matches_package_version():
+    """The Claude plugin manifest must track the released version and launch the same package."""
+    import json
+    import re
+
+    root = Path(__file__).resolve().parent.parent
+    version = re.search(r'^version = "([^"]+)"', (root / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+    plugin = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    mcp = json.loads((root / ".mcp.json").read_text(encoding="utf-8"))
+    assert plugin["version"] == version
+    assert mcp["mcpServers"]["p6xer"]["args"] == ["p6xer-mcp-server"]
