@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Added
+- All 15 tools carry a title and the hints `readOnlyHint`, `idempotentHint`, `destructiveHint=false` and `openWorldHint=false`. Every tool only reads a local file. Directories and clients that ask for read-only hints (including the Claude directory) can now see them.
 - Files are checked before parsing. An empty file, a zip, an XML export, a binary file, a file with no `ERMHDR` header (not a P6 XER file or edited) and a file with no PROJECT table each give a specific message that says what to do.
 - `parse_xer_file` returns `warnings` when it had to adjust the file: blank lines skipped, a UTF-16 file converted, a non-UTF-8 file read as Windows-1252, or a missing `%E` end marker (the file may be cut short).
 - CI jobs: dependency audit (`pip-audit`), tests with `mcp` 1.x, and tests with the oldest allowed versions of `mcp` and `pyp6xer`.

@@ -38,6 +38,8 @@ except ImportError:
         print("Error: mcp not installed. Run: pip install 'mcp[cli]'", file=sys.stderr)
         sys.exit(1)
 
+from mcp.types import ToolAnnotations
+
 # ── PyP6XER ──────────────────────────────────────────────────────────────────
 from p6xer_mcp_server import __version__
 from p6xer_mcp_server.analysis import build_snapshot, compare_snapshots, dcma14
@@ -59,6 +61,9 @@ mcp = _Server(
         "activities, resources, critical path, earned value, and schedule quality."
     ),
 )
+# Every tool only reads a local file: nothing is written, nothing is sent anywhere.
+READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+
 if not _V2:
     # FastMCP 1.x does not take a version argument; without this, initialize reports the MCP library's version.
     mcp._mcp_server.version = __version__
@@ -299,7 +304,7 @@ def _page(items: list, offset: int = 0, limit: int = 100, build=lambda x: x, ove
 # TOOLS
 # ═══════════════════════════════════════════════════════════════════════════════
 
-@mcp.tool()
+@mcp.tool(title="Parse XER file", annotations=READ_ONLY)
 def parse_xer_file(file_path: str) -> dict:
     """
     Parse a Primavera P6 XER file and return basic project information:
@@ -326,7 +331,7 @@ def parse_xer_file(file_path: str) -> dict:
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="List project activities", annotations=READ_ONLY)
 def get_project_activities(
     file_path: str,
     project_id: str | None = None,
@@ -367,7 +372,7 @@ def get_project_activities(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="Get critical path", annotations=READ_ONLY)
 def get_critical_path(
     file_path: str,
     project_id: str | None = None,
@@ -417,7 +422,7 @@ def get_critical_path(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="Analyze resource utilization", annotations=READ_ONLY)
 def analyze_resource_utilization(
     file_path: str,
     max_hours_per_year: float = 2080,
@@ -485,7 +490,7 @@ def analyze_resource_utilization(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="Check schedule quality", annotations=READ_ONLY)
 def check_schedule_quality(
     file_path: str,
     project_id: str | None = None,
@@ -580,7 +585,7 @@ def check_schedule_quality(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="List resources", annotations=READ_ONLY)
 def get_resources(
     file_path: str,
     rsrc_type: str | None = None,
@@ -603,7 +608,7 @@ def get_resources(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="List resource assignments", annotations=READ_ONLY)
 def get_resource_assignments(
     file_path: str,
     rsrc_name: str | None = None,
@@ -659,7 +664,7 @@ def get_resource_assignments(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="List WBS elements", annotations=READ_ONLY)
 def get_wbs(
     file_path: str,
     project_id: str | None = None,
@@ -687,7 +692,7 @@ def get_wbs(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="List relationships", annotations=READ_ONLY)
 def get_relationships(
     file_path: str,
     task_code: str | None = None,
@@ -732,7 +737,7 @@ def get_relationships(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="List calendars", annotations=READ_ONLY)
 def get_calendars(file_path: str, limit: int = 100, offset: int = 0) -> dict:
     """
     List calendar definitions in the XER file with hours-per-period data, one page at a time
@@ -759,7 +764,7 @@ def get_calendars(file_path: str, limit: int = 100, offset: int = 0) -> dict:
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="Get schedule summary", annotations=READ_ONLY)
 def get_schedule_summary(
     file_path: str,
     project_id: str | None = None,
@@ -813,7 +818,7 @@ def get_schedule_summary(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="Get earned value", annotations=READ_ONLY)
 def get_earned_value(
     file_path: str,
     project_id: str | None = None,
@@ -873,7 +878,7 @@ def get_earned_value(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="Get activity detail", annotations=READ_ONLY)
 def get_activity_detail(file_path: str, task_code: str) -> dict:
     """
     Get full detail for a single activity by its task_code (case-insensitive).
@@ -938,7 +943,7 @@ def get_activity_detail(file_path: str, task_code: str) -> dict:
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="Run DCMA 14-point assessment", annotations=READ_ONLY)
 def run_dcma_14_assessment(
     file_path: str,
     project_id: str | None = None,
@@ -968,7 +973,7 @@ def run_dcma_14_assessment(
         return {"error": str(e)}
 
 
-@mcp.tool()
+@mcp.tool(title="Compare two XER files", annotations=READ_ONLY)
 def compare_xer_files(
     old_file_path: str,
     new_file_path: str,

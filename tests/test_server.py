@@ -124,3 +124,16 @@ def test_initialize_reports_the_package_version():
     assert lowlevel.version == version
     options = lowlevel.create_initialization_options()
     assert options.server_version == version
+
+
+def test_every_tool_has_a_title_and_read_only_annotations():
+    import asyncio
+
+    tools = asyncio.run(server.mcp.list_tools())
+    assert len(tools) == 15
+    for t in tools:
+        assert t.title, t.name
+        assert t.annotations is not None, t.name
+        a = t.annotations.model_dump(by_alias=True, exclude_none=True)  # the form sent on the wire
+        assert a == {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}, t.name
+    assert len({t.title for t in tools}) == 15
