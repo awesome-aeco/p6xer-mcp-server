@@ -386,7 +386,7 @@ def main(root: Path):
                 "samples": {"holiday-calendar": holiday_calendar(str(out)), "resource-loaded": resource_loaded(str(out)),
                             "relationship-types": relationship_types(str(out)), "two-projects": two_projects(str(out))}}
     (root / "tests" / "expected").mkdir(parents=True, exist_ok=True)
-    (root / "tests" / "expected" / "samples.json").write_text(json.dumps(expected, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (root / "tests" / "expected" / "samples.json").write_text(json.dumps(expected, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
