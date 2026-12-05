@@ -59,15 +59,36 @@ def test_server_code_does_not_import_network_modules():
                 assert n.split(".")[0] not in NETWORK_MODULES, f"{path.name} imports {n}"
 
 
-def test_no_tool_opens_a_network_connection(monkeypatch):
-    def refuse(*a, **k):
-        raise AssertionError("a tool tried to use the network")
+LOOPBACK = {"127.0.0.1", "::1", "localhost", ""}
 
-    # Block connecting out; leave socket creation alone because asyncio uses local socket pairs.
-    for fn in ("create_connection", "getaddrinfo", "gethostbyname"):
-        monkeypatch.setattr(socket, fn, refuse)
-    monkeypatch.setattr(socket.socket, "connect", refuse)
-    monkeypatch.setattr(socket.socket, "connect_ex", refuse)
+
+def test_no_tool_opens_a_network_connection(monkeypatch):
+    """Block every outbound connection. Loopback stays open: asyncio builds its own socket pair
+    on 127.0.0.1 on Windows."""
+    def host_of(addr):
+        return addr[0] if isinstance(addr, tuple) else None  # None: a Unix socket path
+
+    def guard(real):
+        def wrapper(first, *a, **k):
+            # socket.connect(self, addr) has the address second; create_connection(addr) first.
+            addr = a[0] if isinstance(first, socket.socket) else first
+            if host_of(addr) not in LOOPBACK | {None}:
+                raise AssertionError("a tool tried to use the network")
+            return real(first, *a, **k)
+        return wrapper
+
+    def guard_name(real):
+        def wrapper(host, *a, **k):
+            if host not in LOOPBACK:
+                raise AssertionError("a tool tried to use the network")
+            return real(host, *a, **k)
+        return wrapper
+
+    monkeypatch.setattr(socket.socket, "connect", guard(socket.socket.connect))
+    monkeypatch.setattr(socket.socket, "connect_ex", guard(socket.socket.connect_ex))
+    monkeypatch.setattr(socket, "create_connection", guard(socket.create_connection))
+    monkeypatch.setattr(socket, "getaddrinfo", guard_name(socket.getaddrinfo))
+    monkeypatch.setattr(socket, "gethostbyname", guard_name(socket.gethostbyname))
     server._cache_clear()
     for name, args in tool_calls(BASELINE, UPDATE):
         result, _ = call(name, args)
