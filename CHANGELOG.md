@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3] - 2026-12-05
+### Fixed
+- `initialize` reported the MCP library's version (for example 1.30.0) as the server version. It now reports the package version, so clients and directories show the right number.
+- `p6xer_mcp_server.__version__` was stuck at 0.1.0; it now reads the installed package version.
+### Added
+- A test that fails if the version reported on `initialize` differs from `pyproject.toml`.
+
 ## [0.2.2] - 2026-12-05
 ### Added
 - Claude plugin manifest (`.claude-plugin/plugin.json`) and `.mcp.json`, so the server can be submitted to the Claude plugin directory.

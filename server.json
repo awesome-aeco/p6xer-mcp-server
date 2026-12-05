@@ -8,13 +8,13 @@
     "url": "https://github.com/awesome-aeco/p6xer-mcp-server",
     "source": "github"
   },
-  "version": "0.2.2",
+  "version": "0.2.3",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "p6xer-mcp-server",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {

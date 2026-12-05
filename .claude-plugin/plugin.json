@@ -1,6 +1,6 @@
 {
   "name": "p6xer-mcp-server",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Read-only Primavera P6 XER analysis for Claude: critical path, earned value, resource loading, DCMA 14-point assessment and schedule comparison. Runs locally; no data leaves your machine.",
   "author": { "name": "Osama Ata" },
   "homepage": "https://github.com/awesome-aeco/p6xer-mcp-server",

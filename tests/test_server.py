@@ -108,3 +108,18 @@ def test_plugin_manifest_matches_package_version():
     mcp = json.loads((root / ".mcp.json").read_text(encoding="utf-8"))
     assert plugin["version"] == version
     assert mcp["mcpServers"]["p6xer"]["args"] == ["p6xer-mcp-server"]
+
+
+def test_initialize_reports_the_package_version():
+    """serverInfo.version must be this package's version, not the MCP library's."""
+    import re
+
+    from p6xer_mcp_server import __version__
+    from p6xer_mcp_server.server import mcp
+
+    root = Path(__file__).resolve().parent.parent
+    version = re.search(r'^version = "([^"]+)"', (root / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+    assert __version__ == version
+    assert mcp._mcp_server.version == version
+    options = mcp._mcp_server.create_initialization_options()
+    assert options.server_version == version

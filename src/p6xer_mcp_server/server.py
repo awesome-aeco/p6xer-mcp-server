@@ -28,6 +28,7 @@ except ImportError:
     sys.exit(1)
 
 # ── PyP6XER ──────────────────────────────────────────────────────────────────
+from p6xer_mcp_server import __version__
 from p6xer_mcp_server.analysis import build_snapshot, compare_snapshots, dcma14
 
 try:
@@ -45,6 +46,8 @@ mcp = FastMCP(
         "activities, resources, critical path, earned value, and schedule quality."
     ),
 )
+# FastMCP does not take a version argument; without this, initialize reports the MCP library's version.
+mcp._mcp_server.version = __version__
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Internal helpers
