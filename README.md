@@ -1,6 +1,6 @@
 # P6XER MCP Server
 
-mcp-name: io.github.osama-ata/p6xer-mcp-server
+mcp-name: io.github.awesome-aeco/p6xer-mcp-server
 
 [![PyPI version](https://badge.fury.io/py/p6xer-mcp-server.svg)](https://badge.fury.io/py/p6xer-mcp-server)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
@@ -309,7 +309,7 @@ Create trusted publishers for this exact workflow file:
 
 Use these values:
 
-- Owner: `osama-ata`
+- Owner: `awesome-aeco`
 - Repository: `p6xer-mcp-server`
 - Workflow file: `publish-to-pypi.yml`
 - Environment: `pypi` (for PyPI), `testpypi` (for TestPyPI)

@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.osama-ata/p6xer-mcp-server",
+  "name": "io.github.awesome-aeco/p6xer-mcp-server",
   "title": "p6xer MCP Server",
   "description": "An MCP server for Primavera P6 XER files.",
   "websiteUrl": "https://github.com/awesome-aeco/p6xer-mcp-server",
@@ -8,13 +8,13 @@
     "url": "https://github.com/awesome-aeco/p6xer-mcp-server",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "p6xer-mcp-server",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {

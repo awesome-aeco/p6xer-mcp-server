@@ -80,3 +80,18 @@ def test_all_tools_are_registered():
     names = {t.name for t in tools}
     assert {"run_dcma_14_assessment", "compare_xer_files", "check_schedule_quality"} <= names
     assert len(names) == 15
+
+
+def test_registry_name_matches_readme_and_versions_agree():
+    """The MCP Registry checks that the PyPI README carries `mcp-name: <server.json name>`."""
+    import json
+    import re
+
+    root = Path(__file__).resolve().parent.parent
+    meta = json.loads((root / "server.json").read_text(encoding="utf-8"))
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    assert f"mcp-name: {meta['name']}" in readme
+    version = re.search(r'^version = "([^"]+)"', (root / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+    assert meta["version"] == version
+    assert all(p["version"] == version for p in meta["packages"])
+    assert f'version: "{version}"' in (root / "smithery.yaml").read_text(encoding="utf-8")

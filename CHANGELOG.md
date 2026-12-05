@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.1] - 2026-12-05
+### Changed
+- MCP Registry name moved to `io.github.awesome-aeco/p6xer-mcp-server` to match the repository owner; the release workflow now publishes `server.json` to the registry after PyPI.
+- Release instructions in the README use the `awesome-aeco` owner.
+
 ## [0.2.0] - 2026-12-05
 ### Added
 - `run_dcma_14_assessment` tool: all 14 DCMA metrics with value, threshold, pass/fail status and offending activities. Metric 12 is reported as not evaluated; metrics 11, 13 and 14 use target dates as the baseline.
