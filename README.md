@@ -28,7 +28,7 @@ Exposes **15 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible A
 | `get_critical_path` | Critical path activities (float ≤ 0), sorted by early start |
 | `analyze_resource_utilization` | Planned/actual hours & costs per resource; over-allocation flags |
 | `check_schedule_quality` | Quick check: missing logic, long durations, high float, unresourced tasks |
-| `run_dcma_14_assessment` | DCMA 14-point assessment with value, threshold, pass/fail and offending activities per metric |
+| `run_dcma_14_assessment` | DCMA 14-point assessment with value, threshold, pass/fail and offending activities per metric. [What each metric counts](docs/dcma.md); [comparison with PyP6Xer's DCMA14](docs/dcma-comparison.md) |
 | `compare_xer_files` | Compare two XER files: added, removed and changed activities and relationships, finish shift, critical path changes |
 | `get_resources` | List resources, optionally filtered by type |
 | `get_resource_assignments` | Resource–activity assignments with enriched names and costs |
