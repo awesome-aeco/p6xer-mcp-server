@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- Tests that fail CI if the tool schema grows past about 6,000 tokens (it is about 4,300 now), if server code imports a network module or a tool opens a connection, or if a 20,000-activity file breaks the response budget (opt-in with `P6XER_SCALE=1`, run on one CI job).
+- Windows and macOS test jobs.
+
 ## [0.4.0] - 2026-12-05
 ### Added
 - All 15 tools carry a title and the hints `readOnlyHint`, `idempotentHint`, `destructiveHint=false` and `openWorldHint=false`. Every tool only reads a local file. Directories and clients that ask for read-only hints (including the Claude directory) can now see them.
