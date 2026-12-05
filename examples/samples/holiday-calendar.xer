@@ -1,0 +1,51 @@
+ERMHDR	20.12	2027-01-04	Project	admin	Administrator	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	PROJECT
+%F	proj_id	proj_short_name	last_recalc_date	plan_start_date	scd_end_date	clndr_id	project_flag
+%R	1	HOLIDAYS	2027-01-04 08:00	2027-01-04 08:00	2027-04-13 08:00	1	Y
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt
+%R	1	Y	Five-day week with holidays			CA_Base	8	40	160	2080
+%R	2	N	Six-day week with holidays			CA_Base	8	48	192	2496
+%R	3	N	Seven-day (curing)			CA_Base	8	56	224	2912
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	parent_wbs_id
+%R	10	1	1	1	Y	Y	WS_Open	HC	Holiday calendar sample	
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	rsrc_name	rsrc_short_name	rsrc_type
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	task_type	duration_type	status_code	task_code	task_name	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	target_drtn_hr_cnt	cstr_date	cstr_type	act_start_date	act_end_date	early_start_date	early_end_date	late_start_date	late_end_date	target_start_date	target_end_date
+%R	1000	1	1	1	0	TT_Mile	DT_FixedDUR2	TK_NotStart	H100	Start of works	8	0	0	0					2027-01-04 08:00	2027-01-04 08:00	2027-01-05 08:00	2027-01-05 08:00	2027-01-04 08:00	2027-01-04 08:00
+%R	1001	1	1	2	0	TT_Task	DT_FixedDUR2	TK_NotStart	H110	Excavate foundations	8	0	80	80					2027-01-05 08:00	2027-01-15 08:00	2027-01-06 08:00	2027-01-16 08:00	2027-01-05 08:00	2027-01-15 08:00
+%R	1002	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	H120	Pour foundation	0	0	24	24					2027-01-19 08:00	2027-01-21 08:00	2027-01-19 08:00	2027-01-21 08:00	2027-01-19 08:00	2027-01-21 08:00
+%R	1003	1	1	3	0	TT_Task	DT_FixedDUR2	TK_NotStart	H130	Cure foundation (7 days a week)	0	0	56	56					2027-01-22 08:00	2027-01-28 08:00	2027-01-22 08:00	2027-01-28 08:00	2027-01-22 08:00	2027-01-28 08:00
+%R	1004	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	H140	Erect frame	0	0	96	96					2027-01-29 08:00	2027-02-17 08:00	2027-01-29 08:00	2027-02-17 08:00	2027-01-29 08:00	2027-02-17 08:00
+%R	1005	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	H150	Roof deck	0	0	64	64					2027-02-18 08:00	2027-03-01 08:00	2027-02-18 08:00	2027-03-01 08:00	2027-02-18 08:00	2027-03-01 08:00
+%R	1006	1	1	2	0	TT_Task	DT_FixedDUR2	TK_NotStart	H160	Cladding	80	0	120	120					2027-02-18 08:00	2027-03-06 08:00	2027-03-02 08:00	2027-03-18 08:00	2027-02-18 08:00	2027-03-06 08:00
+%R	1007	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	H170	MEP first fix	0	0	160	160					2027-03-02 08:00	2027-03-29 08:00	2027-03-02 08:00	2027-03-29 08:00	2027-03-02 08:00	2027-03-29 08:00
+%R	1008	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	H180	Plaster	0	0	80	80					2027-03-30 08:00	2027-04-12 08:00	2027-03-30 08:00	2027-04-12 08:00	2027-03-30 08:00	2027-04-12 08:00
+%R	1009	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	H190	Order long-lead switchgear	256	0	8	8					2027-01-05 08:00	2027-01-05 08:00	2027-02-23 08:00	2027-02-23 08:00	2027-01-05 08:00	2027-01-05 08:00
+%R	1010	1	1	3	0	TT_Task	DT_FixedDUR2	TK_NotStart	H200	Switchgear delivery (7 days a week)	392	0	320	320					2027-01-06 08:00	2027-02-14 08:00	2027-02-24 08:00	2027-04-04 08:00	2027-01-06 08:00	2027-02-14 08:00
+%R	1011	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	H210	Switchgear install	264	0	48	48					2027-02-17 08:00	2027-02-24 08:00	2027-04-05 08:00	2027-04-12 08:00	2027-02-17 08:00	2027-02-24 08:00
+%R	1012	1	1	1	0	TT_FinMile	DT_FixedDUR2	TK_NotStart	H220	Practical completion	0	0	0	0					2027-04-13 08:00	2027-04-13 08:00	2027-04-13 08:00	2027-04-13 08:00	2027-04-13 08:00	2027-04-13 08:00
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	5000	1001	1000	1	1	PR_FS	0
+%R	5001	1002	1001	1	1	PR_FS	0
+%R	5002	1003	1002	1	1	PR_FS	0
+%R	5003	1004	1003	1	1	PR_FS	0
+%R	5004	1005	1004	1	1	PR_FS	0
+%R	5005	1006	1004	1	1	PR_FS	0
+%R	5006	1007	1005	1	1	PR_FS	0
+%R	5007	1007	1006	1	1	PR_SS	0
+%R	5008	1008	1007	1	1	PR_FS	0
+%R	5009	1009	1000	1	1	PR_FS	0
+%R	5010	1010	1009	1	1	PR_FS	0
+%R	5011	1011	1010	1	1	PR_FS	0
+%R	5012	1012	1011	1	1	PR_FS	0
+%R	5013	1012	1008	1	1	PR_FS	0
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	rsrc_id	target_qty	remain_qty	act_reg_qty	target_cost	remain_cost	act_reg_cost
+%E

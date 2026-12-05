@@ -1,0 +1,3 @@
+# Sample schedules and expected results are compared byte for byte with generator output.
+*.xer text eol=lf
+tests/expected/*.json text eol=lf
