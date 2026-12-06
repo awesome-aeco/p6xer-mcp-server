@@ -1,0 +1,55 @@
+ERMHDR	20.12	2027-01-04	Project	admin	Administrator	dbxDatabaseNoName	Project Management	USD
+%T	CURRTYPE
+%F	curr_id	decimal_digit_cnt	curr_symbol	decimal_symbol	digit_group_symbol	pos_curr_fmt_type	neg_curr_fmt_type	curr_type	curr_short_name	group_digit_cnt	base_exch_rate
+%R	1	2	$	.	,	#1.1	(#1.1)	US Dollar	USD	3	1
+%T	PROJECT
+%F	proj_id	proj_short_name	last_recalc_date	plan_start_date	scd_end_date	clndr_id	project_flag
+%R	1	INTEGRITY	2027-02-01 08:00	2027-01-04 08:00	2027-02-22 08:00	1	Y
+%T	CALENDAR
+%F	clndr_id	default_flag	clndr_name	proj_id	base_clndr_id	clndr_type	day_hr_cnt	week_hr_cnt	month_hr_cnt	year_hr_cnt
+%R	1	Y	Five-day week			CA_Base	8	40	160	2080
+%T	PROJWBS
+%F	wbs_id	proj_id	obs_id	seq_num	proj_node_flag	sum_data_flag	status_code	wbs_short_name	wbs_name	parent_wbs_id
+%R	10	1	1	1	Y	Y	WS_Open	UI	Update integrity sample	
+%T	RSRC
+%F	rsrc_id	parent_rsrc_id	clndr_id	rsrc_name	rsrc_short_name	rsrc_type
+%T	TASK
+%F	task_id	proj_id	wbs_id	clndr_id	phys_complete_pct	task_type	duration_type	status_code	task_code	task_name	total_float_hr_cnt	free_float_hr_cnt	remain_drtn_hr_cnt	target_drtn_hr_cnt	cstr_date	cstr_type	act_start_date	act_end_date	early_start_date	early_end_date	late_start_date	late_end_date	target_start_date	target_end_date
+%R	1000	1	1	1	100	TT_Mile	DT_FixedDUR2	TK_Complete	I100	Notice to proceed	0	0	0	0			2027-01-04 08:00	2027-01-04 08:00	2027-01-04 08:00	2027-01-04 08:00	2026-12-17 08:00	2026-12-17 08:00	2027-01-04 08:00	2027-01-04 08:00
+%R	1001	1	1	1	100	TT_Task	DT_FixedDUR2	TK_Complete	I110	Design	0	0	0	80			2027-01-05 08:00	2027-01-18 08:00	2027-01-05 08:00	2027-01-18 08:00	2026-12-18 08:00	2026-12-31 08:00	2027-01-05 08:00	2027-01-18 08:00
+%R	1002	1	1	1	50	TT_Task	DT_FixedDUR2	TK_Active	I120	Procure	-88	0	80	160			2027-01-19 08:00		2027-01-19 08:00	2027-02-12 08:00	2027-01-01 08:00	2027-01-28 08:00	2027-01-19 08:00	2027-02-12 08:00
+%R	1003	1	1	1	10	TT_Task	DT_FixedDUR2	TK_Active	I130	Fabricate (started before Procure finished)	0	0	120	128			2027-01-25 08:00		2027-01-25 08:00	2027-02-19 08:00	2027-01-29 08:00	2027-02-19 08:00	2027-01-25 08:00	2027-02-19 08:00
+%R	1004	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	I145	Prepare site	24	0	40	40					2027-02-01 08:00	2027-02-05 08:00	2027-02-04 08:00	2027-02-10 08:00	2027-02-01 08:00	2027-02-05 08:00
+%R	1005	1	1	1	15	TT_Task	DT_FixedDUR2	TK_Active	I140	Install (started before Prepare site started)	40	0	80	96			2027-01-26 08:00		2027-01-26 08:00	2027-02-12 08:00	2027-02-04 08:00	2027-02-19 08:00	2027-01-26 08:00	2027-02-12 08:00
+%R	1006	1	1	1	40	TT_Task	DT_FixedDUR2	TK_Active	I160	Commission	56	0	64	112			2027-01-19 08:00		2027-01-19 08:00	2027-02-10 08:00	2027-02-02 08:00	2027-02-19 08:00	2027-01-19 08:00	2027-02-10 08:00
+%R	1007	1	1	1	100	TT_Task	DT_FixedDUR2	TK_Complete	I150	Test (finished before Commission finished)	0	0	0	48			2027-01-20 08:00	2027-01-27 08:00	2027-01-20 08:00	2027-01-27 08:00	2027-02-12 08:00	2027-02-19 08:00	2027-01-20 08:00	2027-01-27 08:00
+%R	1008	1	1	1	5	TT_Task	DT_FixedDUR2	TK_Active	I170	Actual start after the data date	56	0	64	64			2027-02-15 08:00		2027-02-15 08:00	2027-02-10 08:00	2027-02-10 08:00	2027-02-19 08:00	2027-02-15 08:00	2027-02-10 08:00
+%R	1009	1	1	1	100	TT_Task	DT_FixedDUR2	TK_Complete	I180	Complete, no actual finish	0	0	0	32			2027-01-11 08:00		2027-01-11 08:00	2027-01-14 08:00	2027-02-17 08:00	2027-02-22 08:00	2027-01-11 08:00	2027-01-14 08:00
+%R	1010	1	1	1	30	TT_Task	DT_FixedDUR2	TK_Active	I190	Active, no actual start	80	0	48	72					2027-01-12 08:00	2027-02-08 08:00	2027-02-10 08:00	2027-02-22 08:00	2027-01-12 08:00	2027-02-08 08:00
+%R	1011	1	1	1	20	TT_Task	DT_FixedDUR2	TK_NotStart	I200	Not started, has actual start and percent	88	0	40	40			2027-01-26 08:00		2027-02-01 08:00	2027-02-05 08:00	2027-02-16 08:00	2027-02-22 08:00	2027-02-01 08:00	2027-02-05 08:00
+%R	1012	1	1	1	0	TT_Task	DT_FixedDUR2	TK_NotStart	I210	Not started, forecast start already past	80	0	40	40					2027-01-20 08:00	2027-02-05 08:00	2027-02-15 08:00	2027-02-19 08:00	2027-01-20 08:00	2027-02-05 08:00
+%R	1013	1	1	1	60	TT_Task	DT_FixedDUR2	TK_Active	I220	Active, forecast finish already past	104	0	24	56			2027-01-05 08:00		2027-01-05 08:00	2027-01-28 08:00	2027-02-12 08:00	2027-02-22 08:00	2027-01-05 08:00	2027-01-28 08:00
+%R	1014	1	1	1	100	TT_Task	DT_FixedDUR2	TK_Active	I230	Active at 100 percent	112	0	16	48			2027-01-13 08:00		2027-01-13 08:00	2027-02-02 08:00	2027-02-15 08:00	2027-02-22 08:00	2027-01-13 08:00	2027-02-02 08:00
+%R	1015	1	1	1	100	TT_Task	DT_FixedDUR2	TK_Complete	I235	Finish before start	0	0	0	24			2027-01-20 08:00	2027-01-18 08:00	2027-01-20 08:00	2027-01-18 08:00	2027-02-18 08:00	2027-02-22 08:00	2027-01-20 08:00	2027-01-18 08:00
+%R	1016	1	1	1	100	TT_Task	DT_FixedDUR2	TK_Complete	I240	Complete with remaining duration	0	0	32	40			2027-01-12 08:00	2027-01-18 08:00	2027-01-12 08:00	2027-01-18 08:00	2027-02-16 08:00	2027-02-22 08:00	2027-01-12 08:00	2027-01-18 08:00
+%R	1017	1	1	1	0	TT_FinMile	DT_FixedDUR2	TK_NotStart	I250	Handover	0	0	0	0					2027-02-22 08:00	2027-02-22 08:00	2027-02-22 08:00	2027-02-22 08:00	2027-02-22 08:00	2027-02-22 08:00
+%T	TASKPRED
+%F	task_pred_id	task_id	pred_task_id	proj_id	pred_proj_id	pred_type	lag_hr_cnt
+%R	5000	1001	1000	1	1	PR_FS	0
+%R	5001	1002	1001	1	1	PR_FS	0
+%R	5002	1003	1002	1	1	PR_FS	0
+%R	5003	1005	1004	1	1	PR_SS	0
+%R	5004	1007	1006	1	1	PR_FF	0
+%R	5005	1008	1001	1	1	PR_FS	0
+%R	5006	1012	1001	1	1	PR_FS	0
+%R	5007	1017	1003	1	1	PR_FS	0
+%R	5008	1017	1005	1	1	PR_FS	0
+%R	5009	1017	1007	1	1	PR_FS	0
+%R	5010	1017	1008	1	1	PR_FS	0
+%R	5011	1017	1012	1	1	PR_FS	0
+%T	TASKRSRC
+%F	taskrsrc_id	task_id	proj_id	rsrc_id	target_qty	remain_qty	act_reg_qty	target_cost	remain_cost	act_reg_cost
+%T	SCHEDOPTIONS
+%F	schedoptions_id	proj_id	sched_retained_logic	sched_progress_override
+%R	300	1	Y	N
+%E

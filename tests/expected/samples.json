@@ -750,6 +750,315 @@
      "relationships": 3
     }
    }
+  },
+  "update-integrity": {
+   "activities": {
+    "I100": {
+     "actual_finish": "2027-01-04",
+     "critical": false,
+     "early_finish": "2027-01-04",
+     "early_start": "2027-01-04",
+     "late_finish": "2026-12-17",
+     "late_start": "2026-12-17",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-04",
+     "target_start": "2027-01-04",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Mile"
+    },
+    "I110": {
+     "actual_finish": "2027-01-18",
+     "critical": false,
+     "early_finish": "2027-01-18",
+     "early_start": "2027-01-05",
+     "late_finish": "2026-12-31",
+     "late_start": "2026-12-18",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-18",
+     "target_start": "2027-01-05",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "I120": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-12",
+     "early_start": "2027-01-19",
+     "late_finish": "2027-01-28",
+     "late_start": "2027-01-01",
+     "status": "TK_Active",
+     "target_finish": "2027-02-12",
+     "target_start": "2027-01-19",
+     "total_float_days": -11,
+     "total_float_hours": -88,
+     "type": "TT_Task"
+    },
+    "I130": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-19",
+     "early_start": "2027-01-25",
+     "late_finish": "2027-02-19",
+     "late_start": "2027-01-29",
+     "status": "TK_Active",
+     "target_finish": "2027-02-19",
+     "target_start": "2027-01-25",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "I140": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-12",
+     "early_start": "2027-01-26",
+     "late_finish": "2027-02-19",
+     "late_start": "2027-02-04",
+     "status": "TK_Active",
+     "target_finish": "2027-02-12",
+     "target_start": "2027-01-26",
+     "total_float_days": 5,
+     "total_float_hours": 40,
+     "type": "TT_Task"
+    },
+    "I145": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-05",
+     "early_start": "2027-02-01",
+     "late_finish": "2027-02-10",
+     "late_start": "2027-02-04",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-05",
+     "target_start": "2027-02-01",
+     "total_float_days": 3,
+     "total_float_hours": 24,
+     "type": "TT_Task"
+    },
+    "I150": {
+     "actual_finish": "2027-01-27",
+     "critical": false,
+     "early_finish": "2027-01-27",
+     "early_start": "2027-01-20",
+     "late_finish": "2027-02-19",
+     "late_start": "2027-02-12",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-27",
+     "target_start": "2027-01-20",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "I160": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-10",
+     "early_start": "2027-01-19",
+     "late_finish": "2027-02-19",
+     "late_start": "2027-02-02",
+     "status": "TK_Active",
+     "target_finish": "2027-02-10",
+     "target_start": "2027-01-19",
+     "total_float_days": 7,
+     "total_float_hours": 56,
+     "type": "TT_Task"
+    },
+    "I170": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-10",
+     "early_start": "2027-02-15",
+     "late_finish": "2027-02-19",
+     "late_start": "2027-02-10",
+     "status": "TK_Active",
+     "target_finish": "2027-02-10",
+     "target_start": "2027-02-15",
+     "total_float_days": 7,
+     "total_float_hours": 56,
+     "type": "TT_Task"
+    },
+    "I180": {
+     "actual_finish": "2027-01-14",
+     "critical": false,
+     "early_finish": "2027-01-14",
+     "early_start": "2027-01-11",
+     "late_finish": "2027-02-22",
+     "late_start": "2027-02-17",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-14",
+     "target_start": "2027-01-11",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "I190": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-08",
+     "early_start": "2027-01-12",
+     "late_finish": "2027-02-22",
+     "late_start": "2027-02-10",
+     "status": "TK_Active",
+     "target_finish": "2027-02-08",
+     "target_start": "2027-01-12",
+     "total_float_days": 10,
+     "total_float_hours": 80,
+     "type": "TT_Task"
+    },
+    "I200": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-05",
+     "early_start": "2027-02-01",
+     "late_finish": "2027-02-22",
+     "late_start": "2027-02-16",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-05",
+     "target_start": "2027-02-01",
+     "total_float_days": 11,
+     "total_float_hours": 88,
+     "type": "TT_Task"
+    },
+    "I210": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-05",
+     "early_start": "2027-01-20",
+     "late_finish": "2027-02-19",
+     "late_start": "2027-02-15",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-05",
+     "target_start": "2027-01-20",
+     "total_float_days": 10,
+     "total_float_hours": 80,
+     "type": "TT_Task"
+    },
+    "I220": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-01-28",
+     "early_start": "2027-01-05",
+     "late_finish": "2027-02-22",
+     "late_start": "2027-02-12",
+     "status": "TK_Active",
+     "target_finish": "2027-01-28",
+     "target_start": "2027-01-05",
+     "total_float_days": 13,
+     "total_float_hours": 104,
+     "type": "TT_Task"
+    },
+    "I230": {
+     "actual_finish": null,
+     "critical": false,
+     "early_finish": "2027-02-02",
+     "early_start": "2027-01-13",
+     "late_finish": "2027-02-22",
+     "late_start": "2027-02-15",
+     "status": "TK_Active",
+     "target_finish": "2027-02-02",
+     "target_start": "2027-01-13",
+     "total_float_days": 14,
+     "total_float_hours": 112,
+     "type": "TT_Task"
+    },
+    "I235": {
+     "actual_finish": "2027-01-18",
+     "critical": false,
+     "early_finish": "2027-01-18",
+     "early_start": "2027-01-20",
+     "late_finish": "2027-02-22",
+     "late_start": "2027-02-18",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-18",
+     "target_start": "2027-01-20",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "I240": {
+     "actual_finish": "2027-01-18",
+     "critical": false,
+     "early_finish": "2027-01-18",
+     "early_start": "2027-01-12",
+     "late_finish": "2027-02-22",
+     "late_start": "2027-02-16",
+     "status": "TK_Complete",
+     "target_finish": "2027-01-18",
+     "target_start": "2027-01-12",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_Task"
+    },
+    "I250": {
+     "actual_finish": null,
+     "critical": true,
+     "early_finish": "2027-02-22",
+     "early_start": "2027-02-22",
+     "late_finish": "2027-02-22",
+     "late_start": "2027-02-22",
+     "status": "TK_NotStart",
+     "target_finish": "2027-02-22",
+     "target_start": "2027-02-22",
+     "total_float_days": 0,
+     "total_float_hours": 0,
+     "type": "TT_FinMile"
+    }
+   },
+   "data_date": "2027-02-01",
+   "description": "One progressed update (data date 2027-02-01, retained logic) with one example of each integrity defect.",
+   "findings": {
+    "actual_after_data_date": [
+     "I170"
+    ],
+    "actual_finish_before_start": [
+     "I235"
+    ],
+    "complete_without_actual_finish": [
+     "I180"
+    ],
+    "forecast_in_the_past": [
+     "I210",
+     "I220"
+    ],
+    "not_started_with_actuals": [
+     "I200"
+    ],
+    "out_of_sequence": [
+     [
+      "I120",
+      "I130",
+      "PR_FS",
+      9
+     ],
+     [
+      "I145",
+      "I140",
+      "PR_SS",
+      null
+     ],
+     [
+      "I160",
+      "I150",
+      "PR_FF",
+      7
+     ]
+    ],
+    "percent_complete_vs_status": [
+     "I200",
+     "I230"
+    ],
+    "remaining_on_complete": [
+     "I240"
+    ],
+    "started_without_actual_start": [
+     "I190"
+    ]
+   },
+   "progress_override": false,
+   "project_finish": "2027-02-22",
+   "retained_logic": true
   }
  }
 }
