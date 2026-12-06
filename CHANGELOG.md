@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.0] - 2026-12-06
 ### Added
 - `check_update_integrity` tool (17th tool): checks a progressed update for out-of-sequence progress per link (FS, SS, FF, SF), started or complete work without actual dates, actuals after the data date, actual finish before start, unstarted work with actuals, forecasts left before the data date, and percent complete that disagrees with status. Reports whether the file uses retained logic or progress override (from its schedule options) and, under retained logic, how long each out-of-sequence predecessor still has to run. See `docs/update-integrity.md`. Uses stored statuses and dates; nothing is recalculated.
 - Sample `examples/samples/update-integrity.xer`: one update with one seeded example of each defect, expected findings listed by construction in `tools/sample_gen.py`.
