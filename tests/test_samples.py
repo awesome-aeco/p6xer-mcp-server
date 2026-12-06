@@ -39,6 +39,9 @@ def test_samples_are_up_to_date_with_the_generator(tmp_path):
     for f in (EXAMPLES / "samples").glob("*.xer"):
         assert (tmp_path / "examples" / "samples" / f.name).read_bytes() == f.read_bytes(), f.name
     assert (tmp_path / "tests" / "expected" / "samples.json").read_bytes() == (ROOT / "tests" / "expected" / "samples.json").read_bytes()
+    for f in (EXAMPLES.parent / "examples" / "series").glob("*.xer"):
+        assert (tmp_path / "examples" / "series" / f.name).read_bytes() == f.read_bytes(), f.name
+    assert (tmp_path / "tests" / "expected" / "series.json").read_bytes() == (ROOT / "tests" / "expected" / "series.json").read_bytes()
 
 
 @pytest.mark.parametrize("name", SAMPLES)

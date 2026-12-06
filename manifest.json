@@ -3,7 +3,7 @@
   "name": "p6xer-mcp-server",
   "display_name": "P6XER — Primavera P6 Schedule Analyzer",
   "version": "0.5.0",
-  "description": "Parse, analyze, and quality-check Primavera P6 XER schedule files. Provides 15 tools for critical path analysis, earned value management, resource utilization, DCMA 14-point assessment, schedule comparison, WBS, calendars, and more — all accessible to AI assistants via the Model Context Protocol.",
+  "description": "Parse, analyze, and quality-check Primavera P6 XER schedule files. Provides 16 tools for critical path analysis, earned value management, resource utilization, DCMA 14-point assessment, schedule comparison, WBS, calendars, and more — all accessible to AI assistants via the Model Context Protocol.",
   "author": {
     "name": "osama-ata",
     "url": "https://github.com/osama-ata"
@@ -79,6 +79,10 @@
     {
       "name": "compare_xer_files",
       "description": "Compare two XER files (baseline vs update): finish-date movement, added/removed/changed activities, logic and float changes"
+    },
+    {
+      "name": "analyze_schedule_trend",
+      "description": "Trend over a folder of XER updates: finish drift, float erosion, milestone movement and DCMA over time"
     }
   ],
   "keywords": [

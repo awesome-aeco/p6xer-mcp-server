@@ -1,6 +1,6 @@
 """Generate synthetic Primavera P6 XER samples with expected results worked out independently.
 
-Run:  python tools/sample_gen.py            (writes examples/samples/*.xer and tests/expected/samples.json)
+Run:  python tools/sample_gen.py            (writes examples/samples/*.xer, examples/series/*.xer and tests/expected/*.json)
 
 Everything here is invented. The files are NOT P6 exports: they are written to the XER table layout and
 checked only against this module's own scheduling rules, which are documented below. The expected results
@@ -379,6 +379,85 @@ def two_projects(out):
             "activities": {t["code"]: row(t, cals) for t in tasks}}
 
 
+# ── series: four monthly updates of one project ─────────────────────────────────────────────────────────────────
+SERIES_BASE_RELS = [("S100", "S110", "PR_FS", 0), ("S100", "S130", "PR_FS", 0), ("S110", "S120", "PR_FS", 0),
+                    ("S110", "S125", "PR_FS", 0), ("S120", "S140", "PR_FS", 0), ("S130", "S140", "PR_FS", 0),
+                    ("S125", "S150", "PR_FS", 0), ("S140", "S150", "PR_FS", 0), ("S150", "S160", "PR_FS", 0)]
+
+
+def _series_updates():
+    """(label, data_date, tasks, rels) for each monthly update. Changes between updates are chosen so that each
+    cause has a known size: U2 procurement grows by 8 days on the driving path; U3 services grow from 12 to 25
+    days, gain a new link to the structure and a new activity joins the path, so the driving path moves; U4
+    recovers 3 days on the structure and 3 on the fit-out."""
+    A = dict(proj=1)
+    u1 = [T("S100", "Mobilise", 5, 1, 1, **A), T("S110", "Excavate", 10, 1, 1, **A), T("S120", "Foundations", 15, 1, 1, **A),
+          T("S125", "Services", 12, 1, 1, **A), T("S130", "Procure steel", 30, 1, 1, **A), T("S140", "Erect structure", 20, 1, 1, **A),
+          T("S150", "Fit-out", 25, 1, 1, **A), T("S160", "Handover", 0, 1, 1, "TT_FinMile", **A)]
+    u2 = [T("S100", "Mobilise", 5, 1, 1, status="TK_Complete", act_start=D("2027-01-04"), act_end=D("2027-01-08"), **A),
+          T("S110", "Excavate", 10, 1, 1, status="TK_Complete", act_start=D("2027-01-11"), act_end=D("2027-01-22"), **A),
+          T("S120", "Foundations", 15, 1, 1, status="TK_Active", pct=33, act_start=D("2027-01-25"), rem=10, **A),
+          T("S125", "Services", 12, 1, 1, **A),
+          T("S130", "Procure steel", 38, 1, 1, status="TK_Active", pct=39, act_start=D("2027-01-11"), rem=23, **A),
+          T("S140", "Erect structure", 20, 1, 1, **A), T("S150", "Fit-out", 25, 1, 1, **A),
+          T("S160", "Handover", 0, 1, 1, "TT_FinMile", **A)]
+    u3 = [T("S100", "Mobilise", 5, 1, 1, status="TK_Complete", act_start=D("2027-01-04"), act_end=D("2027-01-08"), **A),
+          T("S110", "Excavate", 10, 1, 1, status="TK_Complete", act_start=D("2027-01-11"), act_end=D("2027-01-22"), **A),
+          T("S120", "Foundations", 15, 1, 1, status="TK_Complete", act_start=D("2027-01-25"), act_end=D("2027-02-19"), **A),
+          T("S125", "Services", 25, 1, 1, status="TK_Active", pct=52, act_start=D("2027-02-01"), rem=12, **A),
+          T("S130", "Procure steel", 38, 1, 1, status="TK_Active", pct=87, act_start=D("2027-01-11"), rem=5, **A),
+          T("S140", "Erect structure", 20, 1, 1, **A), T("S145", "Commissioning prep", 5, 1, 1, **A),
+          T("S150", "Fit-out", 25, 1, 1, **A), T("S160", "Handover", 0, 1, 1, "TT_FinMile", **A)]
+    r3 = SERIES_BASE_RELS + [("S125", "S140", "PR_FS", 0), ("S140", "S145", "PR_FS", 0), ("S145", "S150", "PR_FS", 0)]
+    u4 = [T("S100", "Mobilise", 5, 1, 1, status="TK_Complete", act_start=D("2027-01-04"), act_end=D("2027-01-08"), **A),
+          T("S110", "Excavate", 10, 1, 1, status="TK_Complete", act_start=D("2027-01-11"), act_end=D("2027-01-22"), **A),
+          T("S120", "Foundations", 15, 1, 1, status="TK_Complete", act_start=D("2027-01-25"), act_end=D("2027-02-19"), **A),
+          T("S125", "Services", 25, 1, 1, status="TK_Complete", act_start=D("2027-02-01"), act_end=D("2027-03-19"), **A),
+          T("S130", "Procure steel", 38, 1, 1, status="TK_Complete", act_start=D("2027-01-11"), act_end=D("2027-03-08"), **A),
+          T("S140", "Erect structure", 17, 1, 1, status="TK_Active", pct=18, act_start=D("2027-03-22"), rem=14, **A),
+          T("S145", "Commissioning prep", 5, 1, 1, **A), T("S150", "Fit-out", 22, 1, 1, **A),
+          T("S160", "Handover", 0, 1, 1, "TT_FinMile", **A)]
+    return [("update-1", D("2027-01-04"), u1, SERIES_BASE_RELS), ("update-2", D("2027-02-01"), u2, SERIES_BASE_RELS),
+            ("update-3", D("2027-03-01"), u3, r3), ("update-4", D("2027-04-01"), u4, r3)]
+
+
+def _driving_path(tasks, rels, cals):
+    """Independent walk back from the finish along finish-to-start links with no gap: the predecessor whose next
+    working day is the successor's start, latest finish first. Stops at the first activity that has started."""
+    by = {t["code"]: t for t in tasks}
+    cal = cals[1]
+    cur = max(tasks, key=lambda t: (t["EF"], t["ES"]))
+    path = [cur["code"]]
+    while cur["status"] == "TK_NotStart":
+        cands = [by[p] for p, s, ty, lag in rels if s == cur["code"] and cal.on_or_after(by[p]["EF"] + timedelta(days=1)) == cur["ES"]]
+        if not cands:
+            break
+        cur = max(cands, key=lambda t: t["EF"])
+        path.append(cur["code"])
+    return path[::-1]
+
+
+def series(out):
+    cals = {1: FIVE}
+    result = {"description": "Four monthly updates of one project (S100 to S160). U2: Procure steel grows from 30 to 38 days on the driving path (+8). U3: Services grow from 12 to 25 days, gain a link to Erect structure, and Commissioning prep (5 days) joins the path, so the driving path moves from the procurement branch to the services branch. U4: Services finish three working days later than forecast, Erect structure 20 to 17 and Fit-out 25 to 22 (-3 each) win most of it back, net +2 calendar days.",
+              "updates": []}
+    Path(out).mkdir(parents=True, exist_ok=True)
+    prev = None
+    for label, dd, tasks, rels in _series_updates():
+        fin = schedule(tasks, rels, cals, START, dd)
+        write_xer(f"{out}/{label}.xer", [(1, "SERIES")], cals, [], tasks, rels, [],
+                  [(10, 1, 1, 1, "Y", "Y", "WS_Open", "SR", "Series sample", "")], {1: dd}, START)
+        entry = {"file": f"{label}.xer", "data_date": str(dd), "project_finish": str(fin),
+                 "critical": sorted(t["code"] for t in tasks if t["TF"] <= 0 and t["status"] != "TK_Complete" and t["type"] != "TT_LOE"),
+                 "driving_path": _driving_path(tasks, rels, cals), "activities": {t["code"]: row(t, cals) for t in tasks},
+                 "complete": sum(1 for t in tasks if t["status"] == "TK_Complete"), "activity_count": len(tasks),
+                 "finish_shift_vs_previous_calendar_days": (fin - prev).days if prev else None,
+                 "finish_shift_vs_first_calendar_days": (fin - D(result["updates"][0]["project_finish"])).days if prev else None}
+        result["updates"].append(entry)
+        prev = fin
+    return result
+
+
 def main(root: Path):
     out = root / "examples" / "samples"
     out.mkdir(parents=True, exist_ok=True)
@@ -386,6 +465,7 @@ def main(root: Path):
                 "samples": {"holiday-calendar": holiday_calendar(str(out)), "resource-loaded": resource_loaded(str(out)),
                             "relationship-types": relationship_types(str(out)), "two-projects": two_projects(str(out))}}
     (root / "tests" / "expected").mkdir(parents=True, exist_ok=True)
+    (root / "tests" / "expected" / "series.json").write_text(json.dumps(series(str(root / "examples" / "series")), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (root / "tests" / "expected" / "samples.json").write_text(json.dumps(expected, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
