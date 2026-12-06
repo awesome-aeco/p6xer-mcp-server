@@ -42,7 +42,9 @@ from mcp.types import ToolAnnotations
 
 # ── PyP6XER ──────────────────────────────────────────────────────────────────
 from p6xer_mcp_server import __version__
-from p6xer_mcp_server.analysis import build_snapshot, compare_snapshots, dcma14, parse_date, trend_series
+from p6xer_mcp_server.analysis import (
+    build_snapshot, compare_snapshots, dcma14, integrity_check, parse_date, trend_series,
+)
 from p6xer_mcp_server.xer_input import XerFormatError, prepare  # noqa: F401
 
 try:
@@ -90,13 +92,15 @@ class _Xer:
         "wbss": "_wbss",
         "relations": "task_pred",
         "activityresources": "_taskrsrc",
+        "schedoptions": "_schoptions",
     }
+    _READER_ATTR = {"schedoptions": "scheduleoptions"}  # the Reader's name for the collection
 
     def __init__(self, reader: Reader, warnings: list[str] | None = None):
         self.raw = reader
         self.warnings = tuple(warnings or ())
         for name, backing in self._BACKING.items():
-            collection = getattr(reader, name, None)
+            collection = getattr(reader, self._READER_ATTR.get(name, name), None)
             items = getattr(collection, backing, None)
             setattr(self, name, tuple(items) if items is not None else ())
 
@@ -1001,6 +1005,35 @@ def compare_xer_files(
         result = compare_snapshots(old, new, max_items=max(1, int(max_items)))
         result["old_file_path"] = old_file_path
         result["new_file_path"] = new_file_path
+        return result
+    except Exception as e:
+        return {"error": str(e)}
+
+
+@mcp.tool(title="Check schedule update integrity", annotations=READ_ONLY)
+def check_update_integrity(
+    file_path: str,
+    project_id: str | None = None,
+    project_short_name: str | None = None,
+    max_offenders: int = 25,
+) -> dict:
+    """
+    Check that a progressed schedule update is internally consistent.
+
+    Looks for out-of-sequence progress (work started or finished before a predecessor did, per link),
+    started or complete activities with no actual start or finish, actual dates after the data date,
+    actual finish before start, unstarted work with actuals, forecasts left before the data date, and
+    percent complete that disagrees with status. Reports how the file handles out-of-sequence work
+    (retained logic or progress override, from the schedule options) and, for retained logic, how long
+    each out-of-sequence predecessor still has to run. Uses stored statuses and dates; nothing is
+    recalculated. Offender lists are limited to max_offenders per check.
+    """
+    try:
+        xer = _load(file_path)
+        acts = _filter_activities(xer, project_id, project_short_name)
+        ids = {getattr(a, "proj_id", None) for a in acts}
+        result = integrity_check(build_snapshot(xer, ids), max_offenders=max(1, int(max_offenders)))
+        result["file_path"] = file_path
         return result
     except Exception as e:
         return {"error": str(e)}

@@ -178,7 +178,7 @@ def fmt(d):
     return f"{d.isoformat()} 08:00" if d else ""
 
 
-def write_xer(path, projects, cals, resources, tasks, rels, assigns, wbs, data_dates, start):
+def write_xer(path, projects, cals, resources, tasks, rels, assigns, wbs, data_dates, start, sched=None):
     """projects: [(proj_id, short_name)]; tasks carry 'proj'. Returns nothing."""
     L = ["ERMHDR\t20.12\t" + start.isoformat() + "\tProject\tadmin\tAdministrator\tdbxDatabaseNoName\tProject Management\tUSD",
          "%T\tCURRTYPE",
@@ -213,7 +213,7 @@ def write_xer(path, projects, cals, resources, tasks, rels, assigns, wbs, data_d
         L.append("\t".join(str(x) for x in [
             "%R", ids[t["code"]], t["proj"], t["wbs"], t["cal"], pct, t["type"], "DT_FixedDUR2", t["status"], t["code"], t["name"],
             t["TF"] * h, 0, rem * h, t["dur"] * h, fmt(cs[1]) if cs else "", cs[0] if cs else "",
-            fmt(t.get("act_start")), fmt(t.get("act_end")), fmt(t["ES"]), fmt(t["EF"]), fmt(t["LS"]), fmt(t["LF"]), fmt(tgt_s), fmt(tgt_e)]))
+            "" if t.get("omit_act_start") else fmt(t.get("act_start")), "" if t.get("omit_act_end") else fmt(t.get("act_end")), fmt(t["ES"]), fmt(t["EF"]), fmt(t["LS"]), fmt(t["LF"]), fmt(tgt_s), fmt(tgt_e)]))
     L += ["%T\tTASKPRED", "%F\ttask_pred_id\ttask_id\tpred_task_id\tproj_id\tpred_proj_id\tpred_type\tlag_hr_cnt"]
     byc = {t["code"]: t for t in tasks}
     for i, (p, s, ty, lag) in enumerate(rels):
@@ -221,6 +221,10 @@ def write_xer(path, projects, cals, resources, tasks, rels, assigns, wbs, data_d
     L += ["%T\tTASKRSRC", "%F\ttaskrsrc_id\ttask_id\tproj_id\trsrc_id\ttarget_qty\tremain_qty\tact_reg_qty\ttarget_cost\tremain_cost\tact_reg_cost"]
     for i, a in enumerate(assigns):
         L.append(f"%R\t{7000 + i}\t{ids[a['task']]}\t{byc[a['task']]['proj']}\t{a['rsrc']}\t{a['qty']}\t{a['remain_qty']}\t{a['act_qty']}\t{a['cost']}\t{a['remain_cost']}\t{a['act_cost']}")
+    if sched:  # (retained_logic, progress_override) as "Y"/"N", one SCHEDOPTIONS row per project
+        L += ["%T\tSCHEDOPTIONS", "%F\tschedoptions_id\tproj_id\tsched_retained_logic\tsched_progress_override"]
+        for i, (pid, _) in enumerate(projects):
+            L.append(f"%R\t{300 + i}\t{pid}\t{sched[0]}\t{sched[1]}")
     L.append("%E")
     Path(path).write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     return ids
@@ -379,6 +383,54 @@ def two_projects(out):
             "activities": {t["code"]: row(t, cals) for t in tasks}}
 
 
+# ── sample 5: update integrity ───────────────────────────────────────────────────────────────────────────────────
+def update_integrity(out):
+    """One progressed update seeded with one example of each defect the integrity check looks for, under retained
+    logic. The expected findings are listed by construction, not read from the server."""
+    cals = {1: FIVE}
+    dd = D("2027-02-01")
+    A = dict(proj=1)
+    tasks = [
+        T("I100", "Notice to proceed", 0, 1, 1, "TT_Mile", status="TK_Complete", act_start=START, act_end=START, **A),
+        T("I110", "Design", 10, 1, 1, status="TK_Complete", act_start=D("2027-01-05"), act_end=D("2027-01-18"), **A),
+        T("I120", "Procure", 20, 1, 1, status="TK_Active", pct=50, act_start=D("2027-01-19"), rem=10, **A),
+        T("I130", "Fabricate (started before Procure finished)", 16, 1, 1, status="TK_Active", pct=10, act_start=D("2027-01-25"), rem=15, **A),
+        T("I145", "Prepare site", 5, 1, 1, **A),
+        T("I140", "Install (started before Prepare site started)", 12, 1, 1, status="TK_Active", pct=15, act_start=D("2027-01-26"), rem=10, **A),
+        T("I160", "Commission", 14, 1, 1, status="TK_Active", pct=40, act_start=D("2027-01-19"), rem=8, **A),
+        T("I150", "Test (finished before Commission finished)", 6, 1, 1, status="TK_Complete", act_start=D("2027-01-20"), act_end=D("2027-01-27"), **A),
+        T("I170", "Actual start after the data date", 8, 1, 1, status="TK_Active", pct=5, act_start=D("2027-02-15"), rem=8, **A),
+        T("I180", "Complete, no actual finish", 4, 1, 1, status="TK_Complete", act_start=D("2027-01-11"), act_end=D("2027-01-14"), omit_act_end=True, **A),
+        T("I190", "Active, no actual start", 9, 1, 1, status="TK_Active", pct=30, act_start=D("2027-01-12"), rem=6, omit_act_start=True, **A),
+        T("I200", "Not started, has actual start and percent", 5, 1, 1, act_start=D("2027-01-26"), pct=20, **A),
+        T("I210", "Not started, forecast start already past", 5, 1, 1, **A),
+        T("I220", "Active, forecast finish already past", 7, 1, 1, status="TK_Active", pct=60, act_start=D("2027-01-05"), rem=3, **A),
+        T("I230", "Active at 100 percent", 6, 1, 1, status="TK_Active", pct=100, act_start=D("2027-01-13"), rem=2, **A),
+        T("I235", "Finish before start", 3, 1, 1, status="TK_Complete", act_start=D("2027-01-20"), act_end=D("2027-01-18"), **A),
+        T("I240", "Complete with remaining duration", 5, 1, 1, status="TK_Complete", act_start=D("2027-01-12"), act_end=D("2027-01-18"), rem=4, **A),
+        T("I250", "Handover", 0, 1, 1, "TT_FinMile", **A),
+    ]
+    rels = [("I100", "I110", "PR_FS", 0), ("I110", "I120", "PR_FS", 0), ("I120", "I130", "PR_FS", 0), ("I145", "I140", "PR_SS", 0),
+            ("I160", "I150", "PR_FF", 0), ("I110", "I170", "PR_FS", 0), ("I110", "I210", "PR_FS", 0), ("I130", "I250", "PR_FS", 0),
+            ("I140", "I250", "PR_FS", 0), ("I150", "I250", "PR_FS", 0), ("I170", "I250", "PR_FS", 0), ("I210", "I250", "PR_FS", 0)]
+    fin = schedule(tasks, rels, cals, START, dd)
+    byc = {t["code"]: t for t in tasks}
+    byc["I210"]["ES"] = D("2027-01-20")  # the forecast start was never moved past the data date
+    byc["I220"]["EF"] = D("2027-01-28")  # the forecast finish was never moved past the data date
+    write_xer(f"{out}/update-integrity.xer", [(1, "INTEGRITY")], cals, [], tasks, rels, [],
+              [(10, 1, 1, 1, "Y", "Y", "WS_Open", "UI", "Update integrity sample", "")], {1: dd}, START, sched=("Y", "N"))
+    hold = lambda code: cals[1].count(dd, byc[code]["EF"])
+    return {"description": "One progressed update (data date 2027-02-01, retained logic) with one example of each integrity defect.",
+            "data_date": str(dd), "project_finish": str(fin), "retained_logic": True, "progress_override": False,
+            "activities": {t["code"]: row(t, cals) for t in tasks},
+            "findings": {
+                "out_of_sequence": [["I120", "I130", "PR_FS", hold("I120")], ["I145", "I140", "PR_SS", None], ["I160", "I150", "PR_FF", hold("I160")]],
+                "started_without_actual_start": ["I190"], "complete_without_actual_finish": ["I180"],
+                "actual_after_data_date": ["I170"], "actual_finish_before_start": ["I235"], "not_started_with_actuals": ["I200"],
+                "forecast_in_the_past": ["I210", "I220"], "percent_complete_vs_status": ["I200", "I230"],
+                "remaining_on_complete": ["I240"]}}
+
+
 # ── series: four monthly updates of one project ─────────────────────────────────────────────────────────────────
 SERIES_BASE_RELS = [("S100", "S110", "PR_FS", 0), ("S100", "S130", "PR_FS", 0), ("S110", "S120", "PR_FS", 0),
                     ("S110", "S125", "PR_FS", 0), ("S120", "S140", "PR_FS", 0), ("S130", "S140", "PR_FS", 0),
@@ -463,7 +515,8 @@ def main(root: Path):
     out.mkdir(parents=True, exist_ok=True)
     expected = {"generated_by": "tools/sample_gen.py", "rules": "see the module docstring",
                 "samples": {"holiday-calendar": holiday_calendar(str(out)), "resource-loaded": resource_loaded(str(out)),
-                            "relationship-types": relationship_types(str(out)), "two-projects": two_projects(str(out))}}
+                            "relationship-types": relationship_types(str(out)), "two-projects": two_projects(str(out)),
+                                "update-integrity": update_integrity(str(out))}}
     (root / "tests" / "expected").mkdir(parents=True, exist_ok=True)
     (root / "tests" / "expected" / "series.json").write_text(json.dumps(series(str(root / "examples" / "series")), indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     (root / "tests" / "expected" / "samples.json").write_text(json.dumps(expected, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

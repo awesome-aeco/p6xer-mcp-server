@@ -7,6 +7,7 @@ Install: `uvx p6xer-mcp-server` (PyPI). Claude Code: `claude mcp add p6xer -- uv
 ## Docs
 - [README](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/README.md): tools, install, example prompts, comparison with other P6 MCP servers, FAQ
 - [DCMA 14 metric definitions](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/docs/dcma.md): what each metric counts, thresholds and approximations
+- [Update integrity checks](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/docs/update-integrity.md): what each check flags, how retained logic and progress override are reported
 - [DCMA comparison with PyP6Xer](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/docs/dcma-comparison.md): where and why the numbers differ
 - [Changelog](https://github.com/awesome-aeco/p6xer-mcp-server/blob/main/CHANGELOG.md)
 - [PyPI](https://pypi.org/project/p6xer-mcp-server/)
@@ -17,6 +18,6 @@ Install: `uvx p6xer-mcp-server` (PyPI). Claude Code: `claude mcp add p6xer -- uv
 - [Awesome AECO](https://github.com/awesome-aeco/Awesome-AECO): curated list of AECO tools that includes this server
 
 ## Scope
-- 16 tools, 3 resources, 2 prompts. All read-only. Includes `run_dcma_14_assessment` and `compare_xer_files`.
+- 17 tools, 3 resources, 2 prompts. All read-only. Includes `run_dcma_14_assessment` and `compare_xer_files`.
 - Input: .xer files on the local disk. No live P6 database or EPPM connection.
 - Not included: schedule write-back, recalculation (no scheduling engine), DCMA metric 12 (critical path test). DCMA metrics 11, 13 and 14 are approximations that use target dates as the baseline.

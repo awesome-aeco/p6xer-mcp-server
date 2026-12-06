@@ -13,13 +13,13 @@ A read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io) serv
 
 **Quick start:** `claude mcp add p6xer -- uvx p6xer-mcp-server`, then ask: *"Parse project.xer and show the critical path."*
 
-Exposes **16 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible AI client (Claude Desktop, Claude Code, Cursor, etc.) can interactively parse, query, and analyze `.xer` schedule files.
+Exposes **17 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible AI client (Claude Desktop, Claude Code, Cursor, etc.) can interactively parse, query, and analyze `.xer` schedule files.
 
 ---
 
 ## 🚀 Features
 
-### 🔧 Tools (16)
+### 🔧 Tools (17)
 
 | Tool | Description |
 |------|-------------|
@@ -30,6 +30,7 @@ Exposes **16 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible A
 | `check_schedule_quality` | Quick check: missing logic, long durations, high float, unresourced tasks |
 | `run_dcma_14_assessment` | DCMA 14-point assessment with value, threshold, pass/fail and offending activities per metric. [What each metric counts](docs/dcma.md); [comparison with PyP6Xer's DCMA14](docs/dcma-comparison.md) |
 | `compare_xer_files` | Compare two XER files: added, removed and changed activities and relationships, finish shift, critical path changes, and a ranked list of what drove the slip (driving path, duration, added activity and link changes) |
+| `check_update_integrity` | Check a progressed update: out-of-sequence progress per link (with the retained-logic hold), missing or impossible actual dates, forecasts left in the past, percent complete against status. [What each check does](docs/update-integrity.md) |
 | `analyze_schedule_trend` | Trend over a folder of XER updates: finish drift, float erosion, milestone movement and DCMA results over time. [Sample series](examples/series/) |
 | `get_resources` | List resources, optionally filtered by type |
 | `get_resource_assignments` | Resource–activity assignments with enriched names and costs |
@@ -308,7 +309,7 @@ Several MCP servers read P6 data. This table lists what each documents in its ow
 
 | Project | Input | Runs | Writes data | Notes |
 |---|---|---|---|---|
-| **p6xer-mcp-server** (this repo) | XER files | Local, stdio | No | 16 read-only tools, PyPI/uvx install, DCMA 14-point assessment, schedule comparison, earned value |
+| **p6xer-mcp-server** (this repo) | XER files | Local, stdio | No | 17 read-only tools, PyPI/uvx install, DCMA 14-point assessment, schedule comparison, earned value |
 | [p6-mcp](https://github.com/shamshirialireza/p6-mcp) | XER files and live P6 EPPM | Local, stdio/HTTP/Docker | Optional, off by default | Larger tool set, DCMA 14-point, baseline comparison |
 | [pyp6xer-mcp](https://github.com/paulieb89/pyp6xer-mcp) | XER files | Local or hosted URL | XER edit and export | Works from ChatGPT and Claude.ai through a remote URL |
 | [p6-mcp (nizarhamza)](https://github.com/nizarhamza/p6-mcp) | Live P6 Professional database | Local, Windows | Yes, with safeguards | What-if analysis and write-back |

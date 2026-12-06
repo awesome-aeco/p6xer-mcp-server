@@ -1,7 +1,7 @@
 {
   "name": "p6xer-mcp-server",
   "displayName": "P6XER — Primavera P6 Schedule Analyzer",
-  "description": "Parse, analyze, and quality-check Primavera P6 XER schedule files. Exposes 16 tools for critical path analysis, earned value, resource utilization, DCMA 14-point assessment, schedule comparison, and more.",
+  "description": "Parse, analyze, and quality-check Primavera P6 XER schedule files. Exposes 17 tools for critical path analysis, earned value, resource utilization, DCMA 14-point assessment, schedule comparison, and more.",
   "version": "0.5.0",
   "homepage": "https://github.com/awesome-aeco/p6xer-mcp-server",
   "license": "MIT",
@@ -79,6 +79,10 @@
     {
       "name": "analyze_schedule_trend",
       "description": "Trend over a folder of XER updates: finish drift, float erosion, milestone movement and DCMA over time"
+    },
+    {
+      "name": "check_update_integrity",
+      "description": "Check a progressed update for out-of-sequence progress, missing or impossible actual dates, stale forecasts and percent complete that disagrees with status"
     }
   ]
 }

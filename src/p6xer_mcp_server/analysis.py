@@ -62,6 +62,16 @@ def _f(value: Any) -> float | None:
         return None
 
 
+def _flag(options: list, name: str):
+    """True or False when every project's schedule options agree, None when absent, unreadable or mixed."""
+    vals = {str(getattr(o, name, "")).strip().upper() for o in options}
+    if vals == {"Y"}:
+        return True
+    if vals == {"N"}:
+        return False
+    return None
+
+
 def build_snapshot(xer, project_ids: set | None = None) -> dict:
     """Convert a parsed Reader into plain data.
 
@@ -73,12 +83,14 @@ def build_snapshot(xer, project_ids: set | None = None) -> dict:
     if hasattr(xer, "raw"):
         calendars, all_tasks = xer.calendars, xer.activities
         all_relations, taskrsrc, all_projects = xer.relations, xer.activityresources, xer.projects
+        sched_options = xer.schedoptions
     else:
         calendars = getattr(xer.calendars, "_calendars", [])
         all_tasks = xer.activities.activities
         all_relations = getattr(xer.relations, "task_pred", [])
         taskrsrc = getattr(xer.activityresources, "_taskrsrc", [])
         all_projects = list(xer.projects)
+        sched_options = getattr(getattr(xer, "scheduleoptions", None), "_schoptions", [])
     cal_hours = {}
     for c in calendars:
         if getattr(c, "day_hr_cnt", None):
@@ -113,6 +125,9 @@ def build_snapshot(xer, project_ids: set | None = None) -> dict:
             "target_start": getattr(t, "target_start_date", None),
             "target_finish": getattr(t, "target_end_date", None),
             "has_resource": t.task_id in rsrc_tasks,
+            "percent_complete": _f(getattr(t, "phys_complete_pct", None)),
+            "remaining_days": None if _f(getattr(t, "remain_drtn_hr_cnt", None)) is None
+            else round(_f(t.remain_drtn_hr_cnt) / day_h, 2),
         })
 
     relations = []
@@ -135,9 +150,15 @@ def build_snapshot(xer, project_ids: set | None = None) -> dict:
         if d and (data_date is None or d > data_date):
             data_date = d
     finish = max((t["early_finish"] for t in tasks if t["early_finish"]), default=None)
+    chosen = {str(p.proj_id) for p in projects}  # option rows carry the project id as text
+    opts = [o for o in sched_options if str(getattr(o, "proj_id", "")) in chosen]
     return {
         "tasks": tasks,
         "relations": relations,
+        "sched_options": {
+            "retained_logic": _flag(opts, "sched_retained_logic"),
+            "progress_override": _flag(opts, "sched_progress_override"),
+        },
         "data_date": data_date,
         "project_finish": finish,
         "project_names": [getattr(p, "proj_short_name", None) for p in projects],
@@ -599,3 +620,145 @@ def trend_series(items: list[tuple[str, dict]], milestone_limit: int = 10, erosi
         })
     milestones.sort(key=lambda m: (-abs(m["total_shift_days"]), m["task_code"]))
     return {"updates": rows, "milestones": milestones[:milestone_limit], "milestones_total": len(milestones)}
+
+
+# ── update integrity ──────────────────────────────────────────────────────────────────────────────────────────
+
+def _day(d):
+    return d.date() if d else None
+
+
+def integrity_check(snap: dict, max_offenders: int = 25) -> dict:
+    """Checks that a progressed schedule update is internally consistent: progress against logic (out-of-sequence
+    work), missing or impossible actual dates, forecasts left in the past, and percent complete against status.
+    Also reports how the file treats out-of-sequence progress (retained logic or progress override) and, for
+    each out-of-sequence link, how long retained logic would hold the remaining work."""
+    dd = snap["data_date"]
+    ddd = _day(dd)
+    real = {t["code"]: t for t in snap["tasks"] if t["type"] not in SKIP_TYPES}
+    opts = snap.get("sched_options", {})
+    retained, override = opts.get("retained_logic"), opts.get("progress_override")
+    started = lambda t: t["status"] in ("TK_Active", "TK_Complete")
+    done = lambda t: t["status"] == "TK_Complete"
+    checks = []
+
+    def add(key, name, severity, offenders, note):
+        checks.append({"check": key, "name": name, "severity": severity, "count": len(offenders),
+                       "status": "fail" if offenders and severity == "error" else ("warn" if offenders else "pass"),
+                       "offenders": offenders[:max_offenders], "note": note})
+
+    def ref(t, **extra):
+        return {"task_code": t["code"], "task_name": t["name"], **extra}
+
+    # 1 out-of-sequence progress, link by link
+    oos = []
+    for r in snap["relations"]:
+        p, c = real.get(r["pred"]), real.get(r["succ"])
+        if not p or not c:
+            continue
+        kind = r["type"]
+        issue = None
+        if kind == "PR_FS" and started(c) and not done(p):
+            issue = "successor started before its predecessor finished"
+        elif kind == "PR_SS" and started(c) and not started(p):
+            issue = "successor started before its predecessor started"
+        elif kind == "PR_FF" and done(c) and not done(p):
+            issue = "successor finished before its predecessor finished"
+        elif kind == "PR_SF" and done(c) and not started(p):
+            issue = "successor finished before its predecessor started"
+        if not issue:
+            continue
+        item = {"pred": p["code"], "succ": c["code"], "type": kind, "lag_days": r["lag_days"], "issue": issue,
+                "pred_status": p["status"], "succ_status": c["status"]}
+        pf = _day(parse_date(p["early_finish"])) if kind in ("PR_FS", "PR_FF") else None
+        if kind in ("PR_FS", "PR_FF") and pf and ddd and pf > ddd:
+            hold = working_days_between(datetime(ddd.year, ddd.month, ddd.day), datetime(pf.year, pf.month, pf.day))
+            item["predecessor_finishes_in_working_days"] = hold
+            if retained is True and c["status"] == "TK_Active":
+                verb = "proceed" if kind == "PR_FS" else "finish"
+                item["retained_logic_effect"] = f"Remaining work on {c['code']} cannot {verb} until {p['code']} finishes, about {hold} working days after the data date."
+            elif override is True and c["status"] == "TK_Active":
+                item["retained_logic_effect"] = "Progress override is on: the link is ignored for the remaining work."
+        oos.append(item)
+    add("out_of_sequence", "Out-of-sequence progress", "error", oos,
+        "Work that started or finished while a predecessor had not. How the schedule treats it depends on the schedule option "
+        "(retained logic, progress override or actual dates); see progress_handling.")
+
+    # 2 to 6 actual dates
+    add("started_without_actual_start", "Started or complete without an actual start", "error",
+        [ref(t, status=t["status"]) for t in real.values() if started(t) and not t["actual_start"]], "")
+    add("complete_without_actual_finish", "Complete without an actual finish", "error",
+        [ref(t) for t in real.values() if done(t) and not t["actual_finish"]], "")
+    future = []
+    for t in real.values():
+        for field in ("actual_start", "actual_finish"):
+            d = _day(parse_date(t[field]))
+            if d and ddd and d > ddd:
+                future.append(ref(t, field=field, date=str(d), data_date=str(ddd)))
+    add("actual_after_data_date", "Actual date after the data date", "error", future,
+        "Actuals cannot be later than the data date.")
+    add("actual_finish_before_start", "Actual finish before actual start", "error",
+        [ref(t, actual_start=str(_day(parse_date(t["actual_start"]))), actual_finish=str(_day(parse_date(t["actual_finish"]))))
+         for t in real.values()
+         if parse_date(t["actual_start"]) and parse_date(t["actual_finish"]) and parse_date(t["actual_finish"]) < parse_date(t["actual_start"])], "")
+    add("not_started_with_actuals", "Not started but has actual dates", "error",
+        [ref(t) for t in real.values() if t["status"] == "TK_NotStart" and (t["actual_start"] or t["actual_finish"])], "")
+
+    # 7 and 8 forecasts left in the past
+    stale = []
+    for t in real.values():
+        if not ddd:
+            break
+        if t["status"] == "TK_NotStart":
+            d = _day(parse_date(t["early_start"]))
+            if d and d < ddd:
+                stale.append(ref(t, forecast="start", date=str(d), data_date=str(ddd)))
+        elif t["status"] == "TK_Active":
+            d = _day(parse_date(t["early_finish"]))
+            if d and d < ddd:
+                stale.append(ref(t, forecast="finish", date=str(d), data_date=str(ddd)))
+    add("forecast_in_the_past", "Forecast start or finish before the data date", "warning", stale,
+        "Unstarted work forecast to start, or started work forecast to finish, before the data date has not been updated.")
+
+    # 9 and 10 percent complete against status
+    mismatch = []
+    for t in real.values():
+        pct = t["percent_complete"]
+        if pct is None:
+            continue
+        if pct >= 100 and not done(t):
+            mismatch.append(ref(t, status=t["status"], percent_complete=pct))
+        elif done(t) and pct < 100:
+            mismatch.append(ref(t, status=t["status"], percent_complete=pct))
+        elif t["status"] == "TK_NotStart" and pct > 0:
+            mismatch.append(ref(t, status=t["status"], percent_complete=pct))
+    add("percent_complete_vs_status", "Percent complete disagrees with status", "warning", mismatch,
+        "Physical percent complete only; duration and units percent complete are not in this check.")
+    add("remaining_on_complete", "Complete activity with remaining duration", "warning",
+        [ref(t, remaining_days=t["remaining_days"]) for t in real.values() if done(t) and (t["remaining_days"] or 0) > 0], "")
+
+    if retained is True and override is not True:
+        mode = "Retained logic: remaining work on an out-of-sequence activity waits for its predecessor."
+    elif override is True:
+        mode = "Progress override: out-of-sequence links are ignored, so the forecast may be shorter than the logic implies."
+    elif retained is False:
+        mode = "Actual dates: out-of-sequence work is scheduled from its actual dates."
+    else:
+        mode = "Unknown: the schedule options were not found in the file, or differ between projects."
+    judged = [c for c in checks]
+    return {
+        "project_names": snap["project_names"],
+        "data_date": str(dd) if dd else None,
+        "activities_checked": len(real),
+        "failed": sum(1 for c in judged if c["status"] == "fail"),
+        "warnings": sum(1 for c in judged if c["status"] == "warn"),
+        "passed": sum(1 for c in judged if c["status"] == "pass"),
+        "progress_handling": {"retained_logic": retained, "progress_override": override, "mode": mode},
+        "checks": checks,
+        "caveats": [
+            "Uses the statuses, actual dates and forecast dates stored in the file; nothing is recalculated.",
+            "Working days are counted Monday to Friday and ignore holidays.",
+            "Level-of-effort and WBS summary activities are excluded.",
+            "No data date in the file means the date checks are skipped." if not dd else "Date checks use the project's data date (last recalculation date).",
+        ],
+    }
