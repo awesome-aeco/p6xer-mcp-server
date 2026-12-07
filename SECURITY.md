@@ -6,7 +6,7 @@ Please report vulnerabilities privately through GitHub: open the repository's **
 
 ## Scope
 
-This server reads XER files from the local disk and returns their contents to the connected MCP client. It does not write files and makes no network requests. Relevant reports include path handling problems, parsing crashes triggered by crafted XER files, and dependency vulnerabilities.
+This server reads XER files from the local disk and returns their contents to the connected MCP client. It never changes an XER file and makes no network requests. One tool, `write_schedule_report`, writes a new report file next to the XER file, only when asked; it refuses to replace an existing file unless told to. Relevant reports include path handling problems, parsing crashes triggered by crafted XER files, and dependency vulnerabilities.
 
 ## Supported versions
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- `write_schedule_report` tool (18th tool, and the only one that writes): one call writes a review as a single self-contained HTML page (no script, no external resources, a Content-Security-Policy) or a Markdown file next to the XER file. It holds the overview, the DCMA 14-point result, the update-integrity result and, with `compare_to`, the comparison and slip analysis. It writes in the XER file's folder only, with a plain file name and the extension of the format, never over an XER file, and leaves an existing file alone unless `overwrite` is true. Names and notes taken from the file are escaped. The tool is annotated as not read-only; the other 17 stay read-only. See `docs/report.md`.
+
 ## [0.6.0] - 2026-12-06
 ### Added
 - `check_update_integrity` tool (17th tool): checks a progressed update for out-of-sequence progress per link (FS, SS, FF, SF), started or complete work without actual dates, actuals after the data date, actual finish before start, unstarted work with actuals, forecasts left before the data date, and percent complete that disagrees with status. Reports whether the file uses retained logic or progress override (from its schedule options) and, under retained logic, how long each out-of-sequence predecessor still has to run. See `docs/update-integrity.md`. Uses stored statuses and dates; nothing is recalculated.

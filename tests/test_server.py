@@ -79,7 +79,7 @@ def test_all_tools_are_registered():
     tools = asyncio.run(server.mcp.list_tools())
     names = {t.name for t in tools}
     assert {"run_dcma_14_assessment", "compare_xer_files", "check_schedule_quality"} <= names
-    assert len(names) == 17
+    assert len(names) == 18
 
 
 def test_registry_name_matches_readme_and_versions_agree():
@@ -126,14 +126,17 @@ def test_initialize_reports_the_package_version():
     assert options.server_version == version
 
 
-def test_every_tool_has_a_title_and_read_only_annotations():
+def test_every_tool_has_a_title_and_annotations():
     import asyncio
 
     tools = asyncio.run(server.mcp.list_tools())
-    assert len(tools) == 17
+    assert len(tools) == 18
     for t in tools:
         assert t.title, t.name
         assert t.annotations is not None, t.name
         a = t.annotations.model_dump(by_alias=True, exclude_none=True)  # the form sent on the wire
+        if t.name == "write_schedule_report":  # the one writer; see tests/test_report.py
+            assert a["readOnlyHint"] is False
+            continue
         assert a == {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}, t.name
-    assert len({t.title for t in tools}) == 17
+    assert len({t.title for t in tools}) == 18

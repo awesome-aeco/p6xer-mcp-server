@@ -9,17 +9,17 @@ mcp-name: io.github.awesome-aeco/p6xer-mcp-server
 [![MCP](https://img.shields.io/badge/MCP-compatible-green.svg)](https://modelcontextprotocol.io)
 [![Featured in Awesome AECO](https://raw.githubusercontent.com/awesome-aeco/Awesome-AECO/main/badges/featured-in-awesome-aeco.svg)](https://github.com/awesome-aeco/Awesome-AECO)
 
-A read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that lets AI assistants such as Claude, Cursor and VS Code analyze **Primavera P6 XER** schedule files: critical path, earned value, resource loading, the DCMA 14-point assessment, comparison of two schedule updates, WBS and relationships. It runs locally and reads files from your disk. It does not write to XER files and makes no network calls. Built on [PyP6XER](https://github.com/HassanEmam/PyP6Xer).
+A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that lets AI assistants such as Claude, Cursor and VS Code analyze **Primavera P6 XER** schedule files: critical path, earned value, resource loading, the DCMA 14-point assessment, comparison of two schedule updates, WBS and relationships. It runs locally and reads files from your disk. It never changes an XER file and makes no network calls. 17 of its 18 tools are read-only; the 18th writes a report file, only when you ask for one. Built on [PyP6XER](https://github.com/HassanEmam/PyP6Xer).
 
 **Quick start:** `claude mcp add p6xer -- uvx p6xer-mcp-server`, then ask: *"Parse project.xer and show the critical path."*
 
-Exposes **17 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible AI client (Claude Desktop, Claude Code, Cursor, etc.) can interactively parse, query, and analyze `.xer` schedule files.
+Exposes **18 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible AI client (Claude Desktop, Claude Code, Cursor, etc.) can interactively parse, query, and analyze `.xer` schedule files.
 
 ---
 
 ## 🚀 Features
 
-### 🔧 Tools (17)
+### 🔧 Tools (18)
 
 | Tool | Description |
 |------|-------------|
@@ -32,6 +32,7 @@ Exposes **17 Tools**, **3 Resources**, and **2 Prompts** so any MCP-compatible A
 | `compare_xer_files` | Compare two XER files: added, removed and changed activities and relationships, finish shift, critical path changes, and a ranked list of what drove the slip (driving path, duration, added activity and link changes) |
 | `check_update_integrity` | Check a progressed update: out-of-sequence progress per link (with the retained-logic hold), missing or impossible actual dates, forecasts left in the past, percent complete against status. [What each check does](docs/update-integrity.md) |
 | `analyze_schedule_trend` | Trend over a folder of XER updates: finish drift, float erosion, milestone movement and DCMA results over time. [Sample series](examples/series/) |
+| `write_schedule_report` | Write one report file (self-contained HTML, or Markdown) next to the XER file: overview, DCMA result, update integrity and, with `compare_to`, the comparison and slip analysis. The only tool that writes. [Details](docs/report.md) |
 | `get_resources` | List resources, optionally filtered by type |
 | `get_resource_assignments` | Resource–activity assignments with enriched names and costs |
 | `get_wbs` | Work Breakdown Structure hierarchy |
@@ -150,7 +151,7 @@ docker run --rm -p 127.0.0.1:8000:8000 -v "$PWD/schedules:/data:ro" p6xer-mcp-se
 ```
 The container serves MCP over streamable HTTP at `http://127.0.0.1:8000/mcp`. Tools read files by path as the container sees them, so mount your folder at `/data` and pass `/data/project.xer`. For a stdio client, run `docker run -i --rm -v "$PWD/schedules:/data:ro" p6xer-mcp-server --transport stdio`. Without Docker: `p6xer-mcp-server --transport streamable-http --port 8000` (flags `--host`, `--port`; env `P6XER_TRANSPORT`, `P6XER_HOST`, `P6XER_PORT`).
 
-Trade-off: the default stdio mode is a local process with no network port. HTTP mode listens on a port and has **no authentication**; anyone who can reach it can read any XER file the process can read. Keep it bound to `127.0.0.1` (as in the command above), mount only the folder you want to expose, and put your own authentication in front of it before sharing it with anyone else. The server still never writes files and makes no outbound calls.
+Trade-off: the default stdio mode is a local process with no network port. HTTP mode listens on a port and has **no authentication**; anyone who can reach it can read any XER file the process can read. Keep it bound to `127.0.0.1` (as in the command above), mount only the folder you want to expose, and put your own authentication in front of it before sharing it with anyone else. The server makes no outbound calls and writes a file only when `write_schedule_report` is asked to, next to the XER file. With the read-only mounts above that call fails with an error, which is the intended safe default; mount the folder read-write if you want reports.
 
 ---
 
@@ -309,12 +310,12 @@ Several MCP servers read P6 data. This table lists what each documents in its ow
 
 | Project | Input | Runs | Writes data | Notes |
 |---|---|---|---|---|
-| **p6xer-mcp-server** (this repo) | XER files | Local, stdio | No | 17 read-only tools, PyPI/uvx install, DCMA 14-point assessment, schedule comparison, earned value |
+| **p6xer-mcp-server** (this repo) | XER files | Local, stdio | No | 17 read-only tools plus one report writer, PyPI/uvx install, DCMA 14-point assessment, schedule comparison, earned value |
 | [p6-mcp](https://github.com/shamshirialireza/p6-mcp) | XER files and live P6 EPPM | Local, stdio/HTTP/Docker | Optional, off by default | Larger tool set, DCMA 14-point, baseline comparison |
 | [pyp6xer-mcp](https://github.com/paulieb89/pyp6xer-mcp) | XER files | Local or hosted URL | XER edit and export | Works from ChatGPT and Claude.ai through a remote URL |
 | [p6-mcp (nizarhamza)](https://github.com/nizarhamza/p6-mcp) | Live P6 Professional database | Local, Windows | Yes, with safeguards | What-if analysis and write-back |
 
-Choose this server if you want a small, read-only tool that works on exported XER files without touching a live P6 database. Choose one of the others if you need live P6 access, schedule write-back or a hosted endpoint.
+Choose this server if you want a small tool that only reads your XER files that works on exported XER files without touching a live P6 database. Choose one of the others if you need live P6 access, schedule write-back or a hosted endpoint.
 
 ## FAQ
 
@@ -322,7 +323,7 @@ Choose this server if you want a small, read-only tool that works on exported XE
 Install the server (`claude mcp add p6xer -- uvx p6xer-mcp-server` for Claude Code, or the config above for Claude Desktop), then ask Claude to parse a `.xer` file by its path.
 
 **Does it change my schedule or send data anywhere?**
-No. It only reads the file you point it at, and the code makes no network requests.
+No. It never changes the XER file you point it at, and the code makes no network requests. The one tool that writes, `write_schedule_report`, creates a new report file next to the XER file only when asked, refuses to replace an existing file unless told to, and never writes over an XER file.
 
 **Which P6 versions and files work?**
 Any `.xer` export that PyP6XER can parse. Export from P6 with File > Export > Primavera PM (XER).
@@ -335,7 +336,7 @@ No. See "How it compares" for servers that can.
 
 ## Limitations
 
-- Read-only, local stdio only. No hosted endpoint, Docker image or HTTP transport.
+- Local use. No hosted endpoint and no published Docker image; the optional HTTP transport has no authentication.
 - No scheduling engine: it reads the dates and float stored in the XER and does not recalculate them.
 - DCMA metric 12 is not evaluated, and metrics 11, 13 and 14 are approximations (see the FAQ).
 - Date arithmetic ignores holidays.
