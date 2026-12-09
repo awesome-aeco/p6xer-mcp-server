@@ -2,7 +2,7 @@
 Primavera P6 XER MCP Server
 ============================
 A full-featured MCP server for PyP6XER, exposing:
-  • 18 Tools   – parse, query, analyze, quality-check and compare XER schedules
+  • 19 Tools   – parse, query, analyze, quality-check and compare XER schedules
   • 3 Resources – live project / activities / resources data feeds
   • 2 Prompts   – guided analysis and reporting prompt generators
 
@@ -45,6 +45,7 @@ from p6xer_mcp_server import __version__
 from p6xer_mcp_server.analysis import (
     build_snapshot, compare_snapshots, dcma14, integrity_check, parse_date, trend_series,
 )
+from p6xer_mcp_server.review import review_update as _review_update
 from p6xer_mcp_server.report import build_sections, render_html, render_markdown
 from p6xer_mcp_server.xer_input import XerFormatError, prepare  # noqa: F401
 
@@ -1042,6 +1043,39 @@ def check_update_integrity(
         return {"error": str(e)}
 
 
+@mcp.tool(title="Review a schedule update", annotations=READ_ONLY)
+def review_update(
+    old_file_path: str,
+    new_file_path: str,
+    project_id: str | None = None,
+    project_short_name: str | None = None,
+    max_items: int = 5,
+) -> dict:
+    """
+    Start here with a new schedule update and the one before it: what changed, and is the update sound.
+
+    Returns a verdict (sound, needs_attention, not_sound) with reasons; the finish movement; what drove it
+    (ranked slip drivers, driving path, critical-path changes, float losses, added and removed activities);
+    the new update's integrity and DCMA results against the old; and a two-point trend. Lists show the first
+    max_items. For more, use compare_xer_files, check_update_integrity or run_dcma_14_assessment.
+    """
+    try:
+        snaps = []
+        for path in (old_file_path, new_file_path):
+            xer = _load(path)
+            acts = _filter_activities(xer, project_id, project_short_name)
+            if not acts:
+                raise ValueError(f"No activities found in {os.path.basename(path)}"
+                                 + (" for that project filter." if project_id or project_short_name else "."))
+            snaps.append(build_snapshot(xer, {getattr(a, "proj_id", None) for a in acts}))
+        result = _review_update(snaps[0], snaps[1], top=min(max(1, int(max_items)), 25))
+        result["old_file_path"] = old_file_path
+        result["new_file_path"] = new_file_path
+        return result
+    except Exception as e:
+        return {"error": str(e)}
+
+
 _REPORT_SUFFIX = {"html": ".html", "markdown": ".md"}
 
 
@@ -1067,14 +1101,12 @@ def write_schedule_report(
     overwrite: bool = False,
 ) -> dict:
     """
-    Write a schedule review as one file next to the XER file. Call it only when the user asks for a report file.
+    Write a schedule review as one file next to the XER file. Call only when the user asks for a report file.
 
-    The report holds the overview, the DCMA 14-point result, the update-integrity result and, when compare_to
-    names an earlier XER file, the comparison and slip analysis against it. format is "html" (one self-contained
-    page: no script, no external resources) or "markdown". The file is named <xer name>-report.html (or .md)
-    unless output_name gives another plain file name. It is written in the XER file's folder only, never over an
-    XER file, and an existing file is left alone unless overwrite is true. Returns the path and size, not the
-    report text.
+    Holds the overview, DCMA 14-point result, update integrity and, if compare_to names an earlier XER file,
+    the comparison and slip analysis. format is "html" (one self-contained page) or "markdown". Named
+    <xer name>-report.html or .md unless output_name gives a plain file name. Written in the XER file's folder
+    only, never over an XER file, and never over an existing file unless overwrite is true. Returns the path.
     """
     try:
         fmt = (format or "").strip().lower()
