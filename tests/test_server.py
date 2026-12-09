@@ -79,7 +79,7 @@ def test_all_tools_are_registered():
     tools = asyncio.run(server.mcp.list_tools())
     names = {t.name for t in tools}
     assert {"run_dcma_14_assessment", "compare_xer_files", "check_schedule_quality"} <= names
-    assert len(names) == 18
+    assert len(names) == 19
 
 
 def test_registry_name_matches_readme_and_versions_agree():
@@ -130,7 +130,7 @@ def test_every_tool_has_a_title_and_annotations():
     import asyncio
 
     tools = asyncio.run(server.mcp.list_tools())
-    assert len(tools) == 18
+    assert len(tools) == 19
     for t in tools:
         assert t.title, t.name
         assert t.annotations is not None, t.name
@@ -139,4 +139,4 @@ def test_every_tool_has_a_title_and_annotations():
             assert a["readOnlyHint"] is False
             continue
         assert a == {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}, t.name
-    assert len({t.title for t in tools}) == 18
+    assert len({t.title for t in tools}) == 19
