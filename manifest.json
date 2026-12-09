@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "p6xer-mcp-server",
   "display_name": "P6XER — Primavera P6 Schedule Analyzer",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Parse, analyze, and quality-check Primavera P6 XER schedule files. Provides 19 tools for critical path analysis, earned value management, resource utilization, DCMA 14-point assessment, schedule comparison, WBS, calendars, and more — all accessible to AI assistants via the Model Context Protocol.",
   "author": {
     "name": "osama-ata",
